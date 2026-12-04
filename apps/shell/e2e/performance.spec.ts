@@ -73,6 +73,11 @@ test.describe("性能：长列表滚动", () => {
   });
 
   test("500 封邮件滚动：不出现数量级退化", async ({ page, app }) => {
+    // 这条量的是「每帧间隔」，本身要滚完 500 行（本地约 11s）。CI 机器慢、
+    // 还有第二个 worker 抢 CPU，Playwright 默认的 30s 测试超时会先到——
+    // 2026-12-04 的 CI 就死在这里（报的是 timeout，不是性能断言）。
+    // 放宽的是**墙钟**，不是性能预算：下面的断言一个字没改。
+    test.setTimeout(180_000);
     await page.setViewportSize({ width: 1280, height: 900 });
     await app.openFolder();
     await expect(page.getByTestId("message-item").first()).toBeVisible();
@@ -154,6 +159,9 @@ test.describe("性能：切换邮件", () => {
   });
 
   test("连点 20 封：每次重绘都应在一帧量级内", async ({ page, app }) => {
+    // 同上：20 轮「滚动 + 读标题 + 点击 + 等正文」在慢机器上很容易超过 30s。
+    // 超时不代表慢——真正的性能预算在下面的 `worst < 300ms`。
+    test.setTimeout(180_000);
     await page.setViewportSize({ width: 1280, height: 900 });
     await app.openFolder();
     const items = page.getByTestId("message-item");
