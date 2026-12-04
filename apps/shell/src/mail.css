@@ -241,6 +241,9 @@
 .message-item {
   /* 桌面：五列网格（QQ 邮件式）——头像 | 名字列 | 主题列 | 附件 | 时间 */
   display: grid;
+  /* 撑满卡片宽度：按钮默认收缩到内容宽，1fr/auto 列会失去意义
+     （时间贴着主题而不是贴右缘）。 */
+  width: 100%;
   grid-template-columns: 40px clamp(110px, 13vw, 170px) minmax(0, 1fr) auto auto;
   column-gap: 12px;
   align-items: center;
