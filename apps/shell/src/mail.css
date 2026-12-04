@@ -47,7 +47,6 @@
   --m-topbar-h: 56px;
   --m-sidebar-w: 232px;
   --m-row-h: 44px;
-  --m-search-bg: #f1f3f4;
   --m-btn-bg: #1a73e8;
   --m-btn-text: #ffffff;
 }
@@ -67,7 +66,6 @@
     --m-unread-dot: #7cacf7;
     --m-star: #f5b400;
     --m-danger: #f28b82;
-    --m-search-bg: #2a2d33;
     /* 深色下浅蓝底配白字对比不足，按钮用更深的填充。 */
     --m-btn-bg: #3d6fc4;
     --m-btn-text: #ffffff;
@@ -201,7 +199,7 @@
 .list {
   display: flex; flex-direction: column; min-height: 0;
   background: var(--m-list-bg);
-  border-radius: 14px 0 0 0;
+  border-radius: 16px 0 0 0;
   box-shadow: 0 1px 2px rgb(60 64 67 / 8%);
   overflow: hidden;
 }
@@ -262,16 +260,13 @@
   font-size: 13.5px; color: var(--m-text);
 }
 .message-row[data-unread] .row-from { font-weight: 700; }
-.row-main {
-  flex: 1 1 auto; min-width: 0;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
 .row-subject { font-size: 13.5px; color: var(--m-text); }
 .row-unread { font-weight: 700; }
-.message-row[data-unread] .row-snippet { color: var(--m-text-2); }
-.row-snippet { color: var(--m-text-3); font-size: 13.5px; }
-/* 主题最长占一半，剩下的给摘要——否则摘要只剩「— 评审…」三个字，等于没有。 */
-.row-subject { display: inline-block; max-width: 55%; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
+
+.row-subject {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 13.5px; color: var(--m-text);
+}
 .row-clip { flex: none; color: var(--m-text-3); }
 .row-date {
   flex: 0 0 auto; min-width: 52px; text-align: right;
@@ -305,12 +300,12 @@
 .reader-inner { max-width: 760px; padding: 24px 32px 56px; }
 
 .reader-subject {
-  margin: 0 0 18px;
+  margin: 0 0 20px;
   font-size: 22px; line-height: 1.35; font-weight: 400; letter-spacing: -0.005em;
 }
 .reader-sender {
   display: flex; align-items: flex-start; gap: 12px;
-  padding-bottom: 18px; margin-bottom: 22px;
+  padding-bottom: 20px; margin-bottom: 26px;
   border-bottom: 1px solid var(--m-hairline);
 }
 .reader-avatar {
@@ -319,14 +314,14 @@
   color: #fff; font-size: 16px; font-weight: 600;
   background: var(--m-accent);
 }
-.reader-avatar[data-hue="1"] { background: oklch(62% 0.11 25); }
-.reader-avatar[data-hue="2"] { background: oklch(62% 0.11 65); }
-.reader-avatar[data-hue="3"] { background: oklch(62% 0.11 110); }
-.reader-avatar[data-hue="4"] { background: oklch(62% 0.11 160); }
-.reader-avatar[data-hue="5"] { background: oklch(62% 0.11 215); }
-.reader-avatar[data-hue="6"] { background: oklch(62% 0.11 265); }
-.reader-avatar[data-hue="7"] { background: oklch(62% 0.11 310); }
-.reader-avatar[data-hue="8"] { background: oklch(62% 0.11 350); }
+.reader-avatar[data-hue="1"] { background: var(--avatar-1); }
+.reader-avatar[data-hue="2"] { background: var(--avatar-2); }
+.reader-avatar[data-hue="3"] { background: var(--avatar-3); }
+.reader-avatar[data-hue="4"] { background: var(--avatar-4); }
+.reader-avatar[data-hue="5"] { background: var(--avatar-5); }
+.reader-avatar[data-hue="6"] { background: var(--avatar-6); }
+.reader-avatar[data-hue="7"] { background: var(--avatar-7); }
+.reader-avatar[data-hue="8"] { background: var(--avatar-8); }
 .reader-who { flex: 1 1 auto; min-width: 0; }
 .reader-who-line { display: flex; align-items: baseline; gap: 10px; }
 .reader-from { font-size: 14px; font-weight: 600; }
@@ -454,13 +449,13 @@
   .list-body { padding: 0 8px 8px; }
 
   .message-row {
-    /* 高度必须等于 MessageList 的 MOBILE_ROW_HEIGHT（82）——
+    /* 高度必须等于 MessageList 的 MOBILE_ROW_HEIGHT（68）——
        虚拟列表按行高定位，行高与实际高度不一致会裁切或留缝。 */
-    height: 82px;
+    height: 68px;
     margin-bottom: 0;
     padding: 0;
     border: 0;
-    border-radius: 14px;
+    border-radius: 12px;
     background: var(--m-list-bg);
     box-shadow: 0 1px 2px rgb(60 64 67 / 10%);
   }
@@ -477,7 +472,7 @@
     grid-template-columns: 38px minmax(0, 1fr);
     column-gap: 12px;
     align-items: center;
-    padding: 10px 14px 10px 18px; /* 左侧多留 4px 给未读圆点 */
+    padding: 12px 16px 12px 20px; /* 左侧多留 4px 给未读圆点 */
     height: 100%;
   }
   .row-avatar { width: 34px; height: 34px; font-size: 14px; }
@@ -485,17 +480,8 @@
   .message-item-active { background: transparent; }
 
   .row-date { min-width: 0; font-size: 12px; color: var(--m-text-3); }
-  .row-main {
-    display: flex; flex-direction: column; gap: 1px;
-    white-space: normal;
-  }
   .row-subject {
-    display: block; max-width: none;
     font-size: 14px; line-height: 1.35;
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  }
-  .row-snippet {
-    font-size: 13px; line-height: 1.35; color: var(--m-text-2);
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
   /* 卡片里发件人和时间同一行：把时间从 row-main 后面挪到发件人行 */
@@ -598,14 +584,14 @@
   color: #fff; font-size: 15px; font-weight: 600;
   background: var(--m-accent);
 }
-.row-avatar[data-hue="1"] { background: oklch(62% 0.11 25); }
-.row-avatar[data-hue="2"] { background: oklch(62% 0.11 65); }
-.row-avatar[data-hue="3"] { background: oklch(62% 0.11 110); }
-.row-avatar[data-hue="4"] { background: oklch(62% 0.11 160); }
-.row-avatar[data-hue="5"] { background: oklch(62% 0.11 215); }
-.row-avatar[data-hue="6"] { background: oklch(62% 0.11 265); }
-.row-avatar[data-hue="7"] { background: oklch(62% 0.11 310); }
-.row-avatar[data-hue="8"] { background: oklch(62% 0.11 350); }
+.row-avatar[data-hue="1"] { background: var(--avatar-1); }
+.row-avatar[data-hue="2"] { background: var(--avatar-2); }
+.row-avatar[data-hue="3"] { background: var(--avatar-3); }
+.row-avatar[data-hue="4"] { background: var(--avatar-4); }
+.row-avatar[data-hue="5"] { background: var(--avatar-5); }
+.row-avatar[data-hue="6"] { background: var(--avatar-6); }
+.row-avatar[data-hue="7"] { background: var(--avatar-7); }
+.row-avatar[data-hue="8"] { background: var(--avatar-8); }
 
 .row-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .row-line1 { display: flex; align-items: baseline; gap: 8px; min-width: 0; }

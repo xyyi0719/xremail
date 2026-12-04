@@ -20,9 +20,10 @@ test("打开文件夹后邮件列表按时间倒序显示标题和发件人", as
   await expect(subjects.nth(0)).toHaveText("季度预算评审安排");
   await expect(subjects.nth(1)).toHaveText("上周的项目周报");
 
-  // 每行还带发件人，用户不点开也能判断这封要不要看。
-  await expect(page.locator(".row-from").nth(0)).toHaveText("boss@example.com");
-  await expect(page.locator(".row-from").nth(1)).toHaveText("reports@example.com");
+  // 每行只显示**发件人名字**（列表是分拣工具，邮箱地址点开再看）。
+  // fixture 的地址没有显示名，所以名字取本地部分。
+  await expect(page.locator(".row-from").nth(0)).toHaveText("boss");
+  await expect(page.locator(".row-from").nth(1)).toHaveText("reports");
 
   // 打开文件夹确实向后端要了列表，参数是当前账户 + 收件箱。
   const daemon = await app.daemon();

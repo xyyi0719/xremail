@@ -23,13 +23,30 @@ interface Props {
   onToggleStar: (message: Message) => void | Promise<void>;
 }
 
-/** 移动端卡片行高：三行文字 + 上下内边距。必须与 `mail.css` 的卡片高度一致。 */
-const MOBILE_ROW_HEIGHT = 82;
+/** 移动端卡片行高：两行文字（名字/时间、主题）+ 内边距。与 `mail.css` 一致。 */
+const MOBILE_ROW_HEIGHT = 68;
 
 /**
  * 发件人头像的色相档位（1–8）：按地址哈希，同一发件人永远同色。
  * 色板见 tokens.css 的 `--avatar-N`（固定明度+彩度，只转色相）。
  */
+/**
+ * 发件人的**显示名**：`李维 <liwei@example.com>` → `李维`；
+ * 没有显示名时退回邮箱的本地部分（`liwei@example.com` → `liwei`）。
+ *
+ * 列表只显示名字——完整邮箱地址在点开正文后才有意义，
+ * 列表里它只是噪音（用户要求，2026-12-04）。
+ */
+function displayName(address: string): string {
+  const angle = address.indexOf("<");
+  if (angle > 0) {
+    const name = address.slice(0, angle).trim();
+    if (name !== "") return name;
+  }
+  const at = address.indexOf("@");
+  return at > 0 ? address.slice(0, at) : address;
+}
+
 function avatarHue(address: string): number {
   let hash = 0;
   for (let i = 0; i < address.length; i += 1) {
@@ -92,14 +109,13 @@ function MessageList({ ordered, selectedUid, onSelect, onToggleStar }: Props) {
           </span>
           <span className="row-body">
             <span className="row-line1">
-              <span className="row-from">{sender}</span>
+              {/* 列表只显示**名字与主题**：邮箱地址和正文摘要点进去再看。
+                  （列表是分拣工具，一行越短，一眼能比的花样越多。） */}
+              <span className="row-from">{displayName(sender)}</span>
               <span className="row-date">{rowTime}</span>
             </span>
-            <span className="row-main">
-              <span className={unread ? "row-subject row-unread" : "row-subject"}>
-                {message.subject || "（无主题）"}
-              </span>
-              {message.snippet && <span className="row-snippet">{" — " + message.snippet}</span>}
+            <span className={unread ? "row-subject row-unread" : "row-subject"}>
+              {message.subject || "（无主题）"}
             </span>
           </span>
           {message.hasAttachment && (

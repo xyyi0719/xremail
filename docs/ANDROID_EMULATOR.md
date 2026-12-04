@@ -70,3 +70,15 @@ export XDG_RUNTIME_DIR=$PWD/xdg-run        # 默认 /run/user/1000 是只读的
 3. **杀掉进程再重开**：授权码不该再被要求（证明 Keystore 的 set→get 往返成立）。
 4. 收一封邮件、发一封邮件、看本地缓存在重启后还在。
 5. 后台限制如实展示（息屏 / 切后台后同步行为）。
+
+## 6. 用完必须关（2026-12-04 用户要求）
+
+模拟器是 `systemd --user` 常驻服务（`xremail-emu`），**不会自己退出**，
+会一直占着 CPU 和内存。每次验收做完，必须：
+
+```bash
+systemctl --user stop xremail-emu
+```
+
+确认方式：`systemctl --user is-active xremail-emu` 应为 `inactive`，
+且 `ps aux | grep qemu-system` 无残留进程。
