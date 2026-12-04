@@ -61,7 +61,8 @@ export default function MobileTabBar({
         aria-label="写邮件"
         title={composeDisabled ? "先添加一个账户" : "写邮件"}
       >
-        <PenLine size={22} strokeWidth={2} />
+        <PenLine size={20} strokeWidth={2} />
+        <span>写邮件</span>
       </button>
     </>
   );

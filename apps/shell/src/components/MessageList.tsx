@@ -27,6 +27,18 @@ interface Props {
 const MOBILE_ROW_HEIGHT = 82;
 
 /**
+ * 发件人头像的色相档位（1–8）：按地址哈希，同一发件人永远同色。
+ * 色板见 tokens.css 的 `--avatar-N`（固定明度+彩度，只转色相）。
+ */
+function avatarHue(address: string): number {
+  let hash = 0;
+  for (let i = 0; i < address.length; i += 1) {
+    hash = (hash * 31 + address.charCodeAt(i)) >>> 0;
+  }
+  return (hash % 8) + 1;
+}
+
+/**
  * 邮件列表（Gmail 式单行；移动端是三行卡片）。
  *
  * 一行四段：**发件人 | 主题 — 摘要 | 附件 | 时间**，外加行首星标。
@@ -62,6 +74,7 @@ function MessageList({ ordered, selectedUid, onSelect, onToggleStar }: Props) {
   const renderRow = (message: Message) => {
     const starred = isStarred(message);
     const unread = isUnread(message);
+    const sender = message.from[0] || "（未知发件人）";
     const rowTime = formatRowTime(pickTime(message.dateSent, message.internalDate));
     return (
       <div className="message-row" data-unread={unread ? "true" : undefined}>
@@ -73,19 +86,25 @@ function MessageList({ ordered, selectedUid, onSelect, onToggleStar }: Props) {
           onClick={() => onSelect(message)}
           data-testid="message-item"
         >
-          <span className="row-from">{message.from[0] || "（未知发件人）"}</span>
-          <span className="row-main">
-            <span className={unread ? "row-subject row-unread" : "row-subject"}>
-              {message.subject || "（无主题）"}
+          {/* 发件人头像：按地址哈希取固定色相——同一发件人永远同色，扫一眼认人 */}
+          <span className="row-avatar" aria-hidden="true" data-hue={avatarHue(sender)}>
+            {sender.trim().charAt(0).toUpperCase() || "?"}
+          </span>
+          <span className="row-body">
+            <span className="row-line1">
+              <span className="row-from">{sender}</span>
+              <span className="row-date">{rowTime}</span>
             </span>
-            {message.snippet && (
-              <span className="row-snippet">{" — " + message.snippet}</span>
-            )}
+            <span className="row-main">
+              <span className={unread ? "row-subject row-unread" : "row-subject"}>
+                {message.subject || "（无主题）"}
+              </span>
+              {message.snippet && <span className="row-snippet">{" — " + message.snippet}</span>}
+            </span>
           </span>
           {message.hasAttachment && (
             <Paperclip size={13} strokeWidth={2} className="row-clip" aria-label="有附件" />
           )}
-          <span className="row-date">{rowTime}</span>
         </button>
         <button
           type="button"

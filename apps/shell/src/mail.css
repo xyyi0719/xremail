@@ -47,7 +47,7 @@
   --m-topbar-h: 56px;
   --m-sidebar-w: 232px;
   --m-row-h: 44px;
-  --m-search-bg: #eaf1fb;
+  --m-search-bg: #f1f3f4;
   --m-btn-bg: #1a73e8;
   --m-btn-text: #ffffff;
 }
@@ -113,14 +113,14 @@
 .topbar-search { position: relative; flex: 1 1 auto; max-width: 720px; margin: 0 auto; }
 .topbar-search-form {
   display: flex; align-items: center; gap: 10px;
-  height: 40px; padding: 0 14px;
-  background: var(--m-search-bg); border: 1px solid transparent; border-radius: 20px;
+  height: 44px; padding: 0 16px;
+  /* Gmail：浅灰胶囊（不是浅蓝），无边框。 */
+  background: var(--m-hover); border: 0; border-radius: 24px;
   color: var(--m-text-2);
 }
 .topbar-search-form:focus-within {
   background: var(--m-list-bg);
-  border-color: var(--m-accent);
-  box-shadow: 0 1px 3px rgb(60 64 67 / 15%);
+  box-shadow: 0 1px 3px rgb(60 64 67 / 20%);
 }
 .topbar-search-form input {
   flex: 1; border: 0; outline: 0; background: transparent;
@@ -252,13 +252,12 @@
 
 /* 未读：行首蓝点 */
 .message-row[data-unread]::before {
-  content: ""; position: absolute; left: 7px; top: 22px;
-  width: 6px; height: 6px; border-radius: 50%;
+  content: ""; position: absolute; left: 7px; top: 50%;
+  width: 6px; height: 6px; margin-top: -3px; border-radius: 50%;
   background: var(--m-unread-dot);
 }
 
 .row-from {
-  flex: 0 0 148px; max-width: 148px;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   font-size: 13.5px; color: var(--m-text);
 }
@@ -472,26 +471,20 @@
   .message-row:has(.message-item-active) { background: var(--m-list-bg); }
 
   /* 卡片内容改成三行：发件人+时间 / 主题 / 摘要 */
+  /* 卡片：头像在左，文字（发件人/时间、主题、摘要）在右三行。 */
   .message-item {
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: center;
-    gap: 2px;
-    padding: 12px 14px 12px 18px; /* 左侧多留 4px 给未读圆点 */
+    display: grid;
+    grid-template-columns: 38px minmax(0, 1fr);
+    column-gap: 12px;
+    align-items: center;
+    padding: 10px 14px 10px 18px; /* 左侧多留 4px 给未读圆点 */
     height: 100%;
   }
+  .row-avatar { width: 34px; height: 34px; font-size: 14px; }
+  .row-body { min-width: 0; }
   .message-item-active { background: transparent; }
 
-  .row-from {
-    flex: none; max-width: none;
-    display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
-    font-size: 14px;
-  }
-  .row-from::after { content: none; }
-  .row-date {
-    min-width: 0; font-size: 12px; color: var(--m-text-3);
-    order: 2;
-  }
+  .row-date { min-width: 0; font-size: 12px; color: var(--m-text-3); }
   .row-main {
     display: flex; flex-direction: column; gap: 1px;
     white-space: normal;
@@ -506,10 +499,6 @@
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
   /* 卡片里发件人和时间同一行：把时间从 row-main 后面挪到发件人行 */
-  .message-item { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "from date" "main main"; column-gap: 8px; row-gap: 2px; }
-  .row-from { grid-area: from; }
-  .row-date { grid-area: date; }
-  .row-main { grid-area: main; }
   .row-clip { display: none; }
 
   /* 卡片上不显示星标按钮：它会压住摘要第三行。
@@ -547,24 +536,33 @@
     color: var(--m-text-2);
     font: inherit; cursor: pointer;
   }
-  .tabbar-item-active { color: var(--m-accent); }
+  /* Gmail：激活项的图标装在一个浅蓝胶囊里 */
+  .tabbar-item-active { color: var(--m-accent); font-weight: 600; }
+  .tabbar-item-active svg {
+    background: var(--m-accent-soft);
+    border-radius: 14px;
+    padding: 5px 14px;
+    box-sizing: content-box;
+  }
   .tabbar-label {
     font-size: 11px; line-height: 1;
     max-width: 100%; padding: 0 4px;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
 
-  /* ---- 写邮件悬浮按钮 ---- */
+  /* ---- 写邮件：Gmail 是**宽胶囊**（图标 + 文字），不是小圆钮 ---- */
   .fab {
     position: fixed; right: 16px; bottom: calc(76px + 16px); z-index: 31;
-    display: grid; place-items: center;
-    width: 56px; height: 56px;
-    border: 0; border-radius: 18px;
-    background: var(--m-btn-bg); color: var(--m-btn-text);
-    box-shadow: 0 4px 12px rgb(60 64 67 / 35%);
+    display: flex; align-items: center; gap: 10px;
+    height: 52px; padding: 0 22px;
+    border: 0; border-radius: 26px;
+    /* Gmail：浅蓝底 + 深蓝字，不带投影（靠色块区分） */
+    background: var(--m-accent-soft); color: var(--m-accent);
+    font: inherit; font-size: 14px; font-weight: 600;
     cursor: pointer;
   }
   .fab:disabled { opacity: 0.45; }
+  .fab span { margin-right: 2px; }
   /* 读信时收起底部标签栏与悬浮按钮：正文页是「另一屏」，
      标签栏留着只会挤掉正文高度（Gmail 读信时也是收起的）。 */
   .workspace[data-mobile-view="detail"] ~ .tabbar,
@@ -586,3 +584,43 @@
   line-height: 60px;
 }
 .list-empty-hint { margin: 4px 0 0; font-size: 12.5px; max-width: 30ch; line-height: 1.6; }
+
+
+/* ===========================================================================
+   列表行（Gmail 式：头像 + 发件人/时间 + 主题—摘要）
+   ===========================================================================
+   头像是 Gmail 列表最醒目的视觉锚点：彩色圆 + 首字母，按地址哈希取色相。
+   时间挪到发件人同一行（右侧），主题—摘要占满剩余宽度。
+*/
+.row-avatar {
+  flex: none; width: 38px; height: 38px; border-radius: 50%;
+  display: grid; place-items: center;
+  color: #fff; font-size: 15px; font-weight: 600;
+  background: var(--m-accent);
+}
+.row-avatar[data-hue="1"] { background: oklch(62% 0.11 25); }
+.row-avatar[data-hue="2"] { background: oklch(62% 0.11 65); }
+.row-avatar[data-hue="3"] { background: oklch(62% 0.11 110); }
+.row-avatar[data-hue="4"] { background: oklch(62% 0.11 160); }
+.row-avatar[data-hue="5"] { background: oklch(62% 0.11 215); }
+.row-avatar[data-hue="6"] { background: oklch(62% 0.11 265); }
+.row-avatar[data-hue="7"] { background: oklch(62% 0.11 310); }
+.row-avatar[data-hue="8"] { background: oklch(62% 0.11 350); }
+
+.row-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.row-line1 { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.row-line1 .row-from {
+  flex: 1 1 auto; min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 13.5px; color: var(--m-text);
+}
+.row-line1 .row-date { flex: none; font-size: 12px; color: var(--m-text-3); }
+.message-row[data-unread] .row-from { font-weight: 700; }
+
+/* 未读蓝点：Gmail 是行首小圆点；我们把头像换成蓝点更省宽度？不——
+   保留头像，蓝点放在时间前会挤；改成行内左边距 + 圆点叠在头像角上太花。
+   采用 Gmail 的做法：**未读的主题加粗即可**，圆点只在桌面用。 */
+@media (min-width: 761px) {
+  .message-row[data-unread]::before { display: none; }
+  .message-row[data-unread] .row-avatar { box-shadow: 0 0 0 2px var(--m-list-bg), 0 0 0 3.5px var(--m-unread-dot); }
+}
