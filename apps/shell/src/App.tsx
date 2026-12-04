@@ -4,7 +4,7 @@ import FolderNav from "./components/FolderNav";
 import MobileTabBar from "./components/MobileTabBar";
 import { useNarrow } from "./useNarrow";
 import AccountSwitcher from "./components/AccountSwitcher";
-import { Settings, Mail, RefreshCw } from "lucide-react";
+import { Settings, Mail, RefreshCw, Columns2, Columns3 } from "lucide-react";
 import ComposePanel from "./components/ComposePanel";
 import MessageList from "./components/MessageList";
 import MessageView from "./components/MessageView";
@@ -69,6 +69,24 @@ function App() {
   // Ctrl+K 打开抽屉时，`onOpenAutoFocus` 里要把焦点交给**搜索框**而不是默认的第一格。
   const focusSearchOnOpen = useRef(false);
   const narrow = useNarrow();
+
+  // **两栏 / 三栏布局**（仅桌面有意义）：三栏 = 列表与正文并排；
+  // 两栏 = 列表占满，点开邮件整页显示正文（同移动端）。
+  // 存 localStorage：这是界面偏好，不是账户数据，不值得进数据库。
+  const [layout, setLayout] = useState<"3col" | "2col">(() => {
+    try {
+      return window.localStorage.getItem("xremail.layout") === "2col" ? "2col" : "3col";
+    } catch {
+      return "3col";
+    }
+  });
+  useEffect(() => {
+    try {
+      window.localStorage.setItem("xremail.layout", layout);
+    } catch {
+      // localStorage 不可用（隐私模式等）就退化为内存态，不影响功能
+    }
+  }, [layout]);
   const [accounts, setAccounts] = useState<Account[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   // 附件（读信侧）的错误单独一条通道，理由见 `handleAttachmentError`。
@@ -637,6 +655,7 @@ function App() {
             className="workspace"
             data-testid="mail-layout"
             data-mobile-view={message !== null ? "detail" : "list"}
+            data-layout={layout}
           >
             {!narrow && (
               <FolderNav
@@ -663,6 +682,17 @@ function App() {
                   disabled={!accountId || syncing}
                 >
                   <RefreshCw size={16} strokeWidth={1.9} className={syncing ? "spin" : undefined} />
+                </button>
+                {/* 两栏 / 三栏切换：三栏 = 列表与正文并排；两栏 = 点开邮件整页显示正文。 */}
+                <button
+                  type="button"
+                  className="tool-btn"
+                  data-testid="layout-toggle"
+                  aria-label={layout === "3col" ? "切换为两栏" : "切换为三栏"}
+                  title={layout === "3col" ? "切换为两栏（点开邮件后整页显示）" : "切换为三栏（列表与正文并排）"}
+                  onClick={() => setLayout(layout === "3col" ? "2col" : "3col")}
+                >
+                  {layout === "3col" ? <Columns2 size={16} strokeWidth={1.9} /> : <Columns3 size={16} strokeWidth={1.9} />}
                 </button>
               </div>
               {accountId && folderId && (

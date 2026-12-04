@@ -303,37 +303,22 @@
   margin: 0 0 20px;
   font-size: 22px; line-height: 1.35; font-weight: 400; letter-spacing: -0.005em;
 }
-.reader-sender {
-  display: flex; align-items: flex-start; gap: 12px;
+.reader-meta {
   padding-bottom: 20px; margin-bottom: 26px;
   border-bottom: 1px solid var(--m-hairline);
+  display: flex; flex-direction: column; gap: 7px;
 }
-.reader-avatar {
-  flex: none; width: 40px; height: 40px; border-radius: 50%;
-  display: grid; place-items: center;
-  color: #fff; font-size: 16px; font-weight: 600;
-  background: var(--m-accent);
+.meta-row { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
+.meta-label {
+  flex: none; width: 3.5em;
+  font-size: 12.5px; color: var(--m-text-3);
 }
-.reader-avatar[data-hue="1"] { background: var(--avatar-1); }
-.reader-avatar[data-hue="2"] { background: var(--avatar-2); }
-.reader-avatar[data-hue="3"] { background: var(--avatar-3); }
-.reader-avatar[data-hue="4"] { background: var(--avatar-4); }
-.reader-avatar[data-hue="5"] { background: var(--avatar-5); }
-.reader-avatar[data-hue="6"] { background: var(--avatar-6); }
-.reader-avatar[data-hue="7"] { background: var(--avatar-7); }
-.reader-avatar[data-hue="8"] { background: var(--avatar-8); }
-.reader-who { flex: 1 1 auto; min-width: 0; }
-.reader-who-line { display: flex; align-items: baseline; gap: 10px; }
-.reader-from { font-size: 14px; font-weight: 600; }
-.reader-date { font-size: 12px; color: var(--m-text-3); margin-left: 4px; }
-.reader-to { font-size: 12.5px; color: var(--m-text-2); overflow-wrap: anywhere; }
-.reader-flag {
-  flex: none; height: 30px; padding: 0 12px;
-  border: 1px solid var(--m-hairline); border-radius: 15px;
-  background: transparent; color: var(--m-text-2);
-  font: inherit; font-size: 12.5px; cursor: pointer;
+.meta-value {
+  font-size: 13px; color: var(--m-text);
+  overflow-wrap: anywhere;
 }
-.reader-flag:hover { background: var(--m-hover); color: var(--m-text); }
+.meta-row:first-child .meta-value { font-weight: 600; }
+.reader-meta + .message-body { margin-top: 0; }
 
 /* 正文：限宽、不加底色 */
 .message-body {
@@ -465,24 +450,29 @@
   .message-row:hover { background: var(--m-list-bg); }
   .message-row:has(.message-item-active) { background: var(--m-list-bg); }
 
-  /* 卡片内容改成三行：发件人+时间 / 主题 / 摘要 */
-  /* 卡片：头像在左，文字（发件人/时间、主题、摘要）在右三行。 */
+  /* 卡片两行：发件人+时间 / 主题（列表只显示名字与主题）。 */
   .message-item {
     display: grid;
-    grid-template-columns: 38px minmax(0, 1fr);
+    grid-template-columns: 34px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "avatar from date"
+      "avatar subject date";
     column-gap: 12px;
+    row-gap: 2px;
     align-items: center;
     padding: 12px 16px 12px 20px; /* 左侧多留 4px 给未读圆点 */
     height: 100%;
   }
-  .row-avatar { width: 34px; height: 34px; font-size: 14px; }
-  .row-body { min-width: 0; }
+  .row-avatar { grid-area: avatar; width: 34px; height: 34px; font-size: 14px; }
+  .row-from { grid-area: from; font-size: 15px; }   /* 名字稍大（用户要求） */
+  .row-subject { grid-area: subject; font-size: 13px; }  /* 主题稍小（用户要求） */
+  .row-date { grid-area: date; min-width: 0; font-size: 12px; color: var(--m-text-3); }
   .message-item-active { background: transparent; }
-
-  .row-date { min-width: 0; font-size: 12px; color: var(--m-text-3); }
-  .row-subject {
-    font-size: 14px; line-height: 1.35;
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  /* 未读圆点在窄屏仍显示：头像左缘外的空隙正好放它 */
+  .message-row[data-unread]::before {
+    content: ""; position: absolute; left: 7px; top: 50%;
+    width: 6px; height: 6px; margin-top: -3px; border-radius: 50%;
+    background: var(--m-unread-dot);
   }
   /* 卡片里发件人和时间同一行：把时间从 row-main 后面挪到发件人行 */
   .row-clip { display: none; }
@@ -499,11 +489,8 @@
   .reader-inner { padding: 18px 16px 32px; max-width: none; }
   .reader-subject { font-size: 20px; }
 
-  /* 发件人块在窄屏换行：日期与「标记为未读」挤在一行会互相压住。 */
-  .reader-sender { flex-wrap: wrap; }
-  .reader-who { flex: 1 1 0; min-width: 0; }
-  .reader-date { white-space: nowrap; }
-  .reader-flag { flex: 1 1 100%; order: 3; height: 44px; padding: 0 14px; margin-top: 8px; }
+  /* 字段行在窄屏改为上下两段（label 在上、值在下放不下时），防挤压 */
+  .meta-row { flex-wrap: wrap; gap: 4px 12px; }
   .message-body { font-size: 15px; line-height: 1.7; }
 
   /* ---- 底部标签栏 ---- */
@@ -593,15 +580,25 @@
 .row-avatar[data-hue="7"] { background: var(--avatar-7); }
 .row-avatar[data-hue="8"] { background: var(--avatar-8); }
 
-.row-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.row-line1 { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
-.row-line1 .row-from {
-  flex: 1 1 auto; min-width: 0;
+.message-item {
+  display: grid;
+  /* 五列：头像 | 名字（QQ 邮件桌面版的独立列）| 主题 | 附件 | 时间 */
+  grid-template-columns: 38px clamp(110px, 13vw, 170px) minmax(0, 1fr) auto auto;
+  column-gap: 12px;
+  align-items: center;
+  height: 100%;
+  padding: 0 6px 0 14px;
+}
+.row-from {
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   font-size: 13.5px; color: var(--m-text);
 }
-.row-line1 .row-date { flex: none; font-size: 12px; color: var(--m-text-3); }
-.message-row[data-unread] .row-from { font-weight: 700; }
+.row-subject {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 13.5px; color: var(--m-text);
+}
+.row-date { flex: none; font-size: 12px; color: var(--m-text-3); }
+.message-row[data-unread] .row-from { font-weight: 600; }
 
 /* 未读蓝点：Gmail 是行首小圆点；我们把头像换成蓝点更省宽度？不——
    保留头像，蓝点放在时间前会挤；改成行内左边距 + 圆点叠在头像角上太花。
@@ -609,4 +606,28 @@
 @media (min-width: 761px) {
   .message-row[data-unread]::before { display: none; }
   .message-row[data-unread] .row-avatar { box-shadow: 0 0 0 2px var(--m-list-bg), 0 0 0 3.5px var(--m-unread-dot); }
+}
+
+
+/* ===========================================================================
+   两栏模式（data-layout="2col"，仅桌面）
+   ===========================================================================
+
+   用户可选的布局：三栏 = 列表与正文并排（默认）；两栏 = 列表占满，
+   点开邮件**整页**显示正文（和移动端同一套 data-mobile-view 切换）。
+   存 localStorage（界面偏好，不进数据库）。
+
+   两栏的适用场景：窄桌面（半屏窗口）、或者一次只想专注读一封的用户。
+*/
+@media (min-width: 761px) {
+  .workspace[data-layout="2col"] {
+    grid-template-columns: var(--m-sidebar-w) minmax(0, 1fr);
+  }
+  /* 两栏下正文跟随 data-mobile-view 显隐——与移动端同一套语义 */
+  .workspace[data-layout="2col"][data-mobile-view="list"] .reader-pane { display: none; }
+  .workspace[data-layout="2col"][data-mobile-view="detail"] .list { display: none; }
+  /* 正文页需要返回按钮（桌面三栏时它隐藏） */
+  .workspace[data-layout="2col"] .reader-back { display: grid; }
+  /* 阅读区在两栏下也做成圆角面板，与列表呼应 */
+  .workspace[data-layout="2col"] .reader-pane { border-left: 0; border-radius: 16px 0 0 0; }
 }

@@ -20,6 +20,19 @@ export function pickTime(
 const pad = (n: number): string => String(n).padStart(2, "0");
 
 /**
+ * 正文页头部用的**完整时间**：`2026-12-04 15:30`。
+ * 列表的短时间（"昨天"/"09:05"）在正文里不够——读者要知道确切日期。
+ */
+export function formatDetailTime(ms: number | null): string {
+  if (ms === null) return "";
+  const d = new Date(ms);
+  if (Number.isNaN(d.getTime())) return "";
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(
+    d.getHours(),
+  )}:${pad(d.getMinutes())}`;
+}
+
+/**
  * 把 epoch 毫秒格式化成列表用的短时间。
  *
  * @param ms epoch 毫秒；`null` 返回空串（调用方据此不渲染时间占位）。

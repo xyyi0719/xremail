@@ -61,6 +61,10 @@ export const test = base.extend<{
         if (await accountButton.isVisible()) {
           await accountButton.click();
         }
+        // 文件夹按钮要等 folders 从后端拉回来才出现——直接点会在「还没加载」
+        // 的窗口期找不到元素（截图脚本偶发挂在这里）。
+        // 移动端没有 folder-link（侧栏不渲染），只有底部标签栏——两者任一即可。
+        await page.locator(".folder-link, .tabbar-item").first().waitFor({ timeout: 10_000 });
         await page.getByRole("button", { name: new RegExp(name) }).click();
         // 邮件列表标题是「邮件（n）」——等它出现再往下走，
         // 后面的断言就不用各自再等一次。

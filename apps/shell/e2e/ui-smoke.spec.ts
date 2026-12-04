@@ -37,7 +37,8 @@ test.describe("桌面 UI 冒烟", () => {
     // 正文渲染：工具条 + 主题 + 发件人块
     await expect(page.locator(".reader-toolbar")).toBeVisible();
     await expect(page.locator(".reader-subject")).toBeVisible();
-    await expect(page.locator(".reader-avatar")).toBeVisible();
+    await expect(page.locator(".reader-meta")).toBeVisible();
+    await expect(page.locator(".reader-meta .meta-row").first()).toContainText("发件人");
 
     // **重设计时踩过的坑**：顶部工具条和发件人行都放了「标记为已读」→
     // 出现两个同名按钮，用户不知道该点哪个。这里断言只有一份。

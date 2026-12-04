@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatRowTime, pickTime } from "../time";
+import { formatDetailTime, formatRowTime, pickTime } from "../time";
 
 const at = (y: number, m: number, d: number, h = 0, min = 0) =>
   new Date(y, m - 1, d, h, min).getTime();
@@ -28,6 +28,18 @@ describe("formatRowTime", () => {
   it("缺失或非法时间给空串（调用方据此不渲染占位）", () => {
     expect(formatRowTime(null, now)).toBe("");
     expect(formatRowTime(Number.NaN, now)).toBe("");
+  });
+});
+
+describe("formatDetailTime", () => {
+  it("给完整日期与时刻", () => {
+    expect(formatDetailTime(at(2026, 12, 4, 9, 5))).toBe("2026-12-04 09:05");
+    expect(formatDetailTime(at(2025, 3, 7, 23, 59))).toBe("2025-03-07 23:59");
+  });
+
+  it("缺失或非法给空串", () => {
+    expect(formatDetailTime(null)).toBe("");
+    expect(formatDetailTime(Number.NaN)).toBe("");
   });
 });
 

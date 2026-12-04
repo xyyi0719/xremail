@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import AttachmentPanel from "./AttachmentPanel";
-import { Archive, Trash2, ArrowLeft } from "lucide-react";
-import { formatRowTime, pickTime } from "../time";
+import { Archive, Trash2, ArrowLeft, MailOpen } from "lucide-react";
+import { formatDetailTime, pickTime } from "../time";
 import type { Message, MessageBody } from "../types";
 import { formatAddress } from "../types";
 import { isUnread } from "../types";
@@ -52,21 +52,6 @@ interface Props {
  * 那是**改变了他的邮箱状态**，而他并没有要求过。所以这里只给一个
  * 显式的「标记为已读 / 标记为未读」按钮，改不改由用户决定。
  */
-/**
- * 发件人头像的色相档位（1–8）。
- *
- * 按地址哈希取，**同一个人永远是同一个颜色**——扫一眼颜色就能认出是谁，
- * 比读地址快。色板是固定明度+彩度、只转色相的 OKLCH 八色（见 tokens.css
- * 的 `--avatar-N`），所以任何一档的对比度都一致，色弱用户也能靠明度分辨。
- */
-function avatarHue(address: string): number {
-  let hash = 0;
-  for (let i = 0; i < address.length; i += 1) {
-    hash = (hash * 31 + address.charCodeAt(i)) >>> 0;
-  }
-  return (hash % 8) + 1;
-}
-
 function MessageView({
   accountId,
   folderId,
@@ -149,45 +134,59 @@ function MessageView({
         <button type="button" className="tool-btn" title="删除" aria-label="删除">
           <Trash2 size={17} strokeWidth={1.9} />
         </button>
+        {/* 标记已读/未读收进工具条（用户要求：头部字段区不再放这个按钮）。 */}
+        <button
+          type="button"
+          className="tool-btn"
+          title={isUnread(message) ? "标记为已读" : "标记为未读"}
+          aria-label={isUnread(message) ? "标记为已读" : "标记为未读"}
+          onClick={() => void onToggleSeen(message)}
+        >
+          <MailOpen size={17} strokeWidth={1.9} />
+        </button>
       </div>
 
       <div className="reader-scroll">
         <div className="reader-inner">
           <h2 className="reader-subject">{message.subject || "（无主题）"}</h2>
 
-          <div className="reader-sender">
-            <span
-              className="reader-avatar"
-              aria-hidden="true"
-              data-hue={avatarHue(message.from[0]?.email ?? "")}
-            >
-              {(message.from[0]?.name ?? message.from[0]?.email ?? "?")
-                .trim()
-                .charAt(0)
-                .toUpperCase() || "?"}
+        {/* 头部字段：发件人 / 收件人 / 抄送（如有） / 附件（如有） / 时间。
+            QQ 邮件式的排法——比「头像+两行小字」信息更全、更易扫。
+            列表里已经显示过名字，这里给**完整**形式（含邮箱）。 */}
+        <div className="reader-meta">
+          <div className="meta-row">
+            <span className="meta-label">发件人</span>
+            <span className="meta-value">
+              {message.from.map(formatAddress).join(", ") || "（未知发件人）"}
             </span>
-            <div className="reader-who">
-              <div className="reader-who-line">
-                <b className="reader-from">{
-                message.from.map(formatAddress).join(", ") || "（未知发件人）"
-              }</b>
-                <span className="reader-date">{formatRowTime(pickTime(message.dateSent, message.internalDate))}</span>
-              </div>
-              <div className="reader-to">
-                {message.to.length > 0
-                ? `发给 ${message.to.map(formatAddress).join(", ")}`
-                : "（无收件人）"}
-              </div>
-            </div>
-            {/* 文字入口：测试与键盘导航都依赖它，图标按钮给鼠标用户。 */}
-            <button
-              type="button"
-              className="reader-flag"
-              onClick={() => void onToggleSeen(message)}
-            >
-              {isUnread(message) ? "标记为已读" : "标记为未读"}
-            </button>
           </div>
+          <div className="meta-row">
+            <span className="meta-label">收件人</span>
+            <span className="meta-value">
+              {message.to.length > 0
+                ? message.to.map(formatAddress).join(", ")
+                : "（无收件人）"}
+            </span>
+          </div>
+          {message.cc.length > 0 && (
+            <div className="meta-row">
+              <span className="meta-label">抄送</span>
+              <span className="meta-value">{message.cc.map(formatAddress).join(", ")}</span>
+            </div>
+          )}
+          {message.hasAttachment && (
+            <div className="meta-row">
+              <span className="meta-label">附件</span>
+              <span className="meta-value">有（正文下方可下载）</span>
+            </div>
+          )}
+          <div className="meta-row">
+            <span className="meta-label">时间</span>
+            <span className="meta-value">
+              {formatDetailTime(pickTime(message.dateSent, message.internalDate))}
+            </span>
+          </div>
+        </div>
 
           {loading && <p className="reader-empty">正在取正文…</p>}
 

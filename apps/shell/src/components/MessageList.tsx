@@ -91,20 +91,16 @@ function MessageList({ ordered, selectedUid, onSelect, onToggleStar }: Props) {
           <span className="row-avatar" aria-hidden="true" data-hue={avatarHue(sender?.email ?? "")}>
             {(sender?.name ?? sender?.email ?? "?").trim().charAt(0).toUpperCase() || "?"}
           </span>
-          <span className="row-body">
-            <span className="row-line1">
-              {/* 列表只显示**名字与主题**：邮箱地址和正文摘要点进去再看。
-                  （列表是分拣工具，一行越短，一眼能比的花样越多。） */}
-              <span className="row-from">{senderName}</span>
-              <span className="row-date">{rowTime}</span>
-            </span>
-            <span className={unread ? "row-subject row-unread" : "row-subject"}>
-              {message.subject || "（无主题）"}
-            </span>
+          {/* **名字与主题分列**（QQ 邮件桌面版的做法）：视线竖着扫名字列、
+              横着扫主题列，比混排一行更容易对上同一封。 */}
+          <span className="row-from">{senderName}</span>
+          <span className={unread ? "row-subject row-unread" : "row-subject"}>
+            {message.subject || "（无主题）"}
           </span>
           {message.hasAttachment && (
             <Paperclip size={13} strokeWidth={2} className="row-clip" aria-label="有附件" />
           )}
+          <span className="row-date">{rowTime}</span>
         </button>
         <button
           type="button"
