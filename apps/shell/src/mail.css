@@ -411,6 +411,15 @@
   }
 
   /* ---- 顶栏：搜索占满，logo 只留图标，账户切换器让位 ---- */
+  /* Android 上 Tauri 开了 edge-to-edge（MainActivity.enableEdgeToEdge），
+     页面内容会延伸到系统状态栏底下。WebView 83 的 env(safe-area-inset-top)
+     拿不到真实 insets（恒为 0），只能按状态栏标准高度（24dp）留白。
+     背景与顶栏同色，让这段留白看起来是顶栏的一部分，而不是被"吃掉"的内容。 */
+  .app-shell {
+    --statusbar-h: 28px;
+    padding-top: var(--statusbar-h);
+    background: var(--m-sidebar-bg);
+  }
   .topbar { gap: 8px; padding: 0 8px; }
   .topbar-brand { width: auto; }
   .topbar-mark { width: 34px; height: 34px; border-radius: 10px; }
@@ -425,7 +434,7 @@
   /* ---- 工作区：单列，按 data-mobile-view 二选一 ---- */
   .workspace {
     grid-template-columns: minmax(0, 1fr);
-    padding-bottom: 64px; /* 给底部标签栏留位置 */
+    padding-bottom: calc(60px + 24px); /* 底部标签栏 60 + 手势条 16 + 余量 */
   }
   .sidebar { display: none; }
   .workspace[data-mobile-view="list"] .reader-pane { display: none; }
@@ -526,8 +535,8 @@
   .tabbar {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
     display: flex;
-    height: 60px;
-    padding-bottom: env(safe-area-inset-bottom);
+    height: calc(60px + 16px); /* 手势条区域约 16dp，也做 edge-to-edge 留白 */
+    padding-bottom: 16px;
     background: var(--m-list-bg);
     border-top: 1px solid var(--m-hairline);
   }
@@ -547,7 +556,7 @@
 
   /* ---- 写邮件悬浮按钮 ---- */
   .fab {
-    position: fixed; right: 16px; bottom: 76px; z-index: 31;
+    position: fixed; right: 16px; bottom: calc(76px + 16px); z-index: 31;
     display: grid; place-items: center;
     width: 56px; height: 56px;
     border: 0; border-radius: 18px;
@@ -569,3 +578,11 @@
     border-radius: 0;
   }
 }
+
+/* 标签栏的空态提示：居中、弱化，不抢视线 */
+.tabbar-empty {
+  flex: 1; text-align: center;
+  font-size: 12px; color: var(--m-text-3);
+  line-height: 60px;
+}
+.list-empty-hint { margin: 4px 0 0; font-size: 12.5px; max-width: 30ch; line-height: 1.6; }

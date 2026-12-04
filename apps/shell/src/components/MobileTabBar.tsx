@@ -30,6 +30,11 @@ export default function MobileTabBar({
   return (
     <>
       <nav className="tabbar" aria-label="文件夹">
+        {folders.length === 0 && (
+          // 没有文件夹（账户刚建好、还没同步成功过）时给一句提示，
+          // 别让标签栏看起来像一条坏掉的空白。
+          <span className="tabbar-empty">同步后，文件夹会显示在这里</span>
+        )}
         {folders.map((folder) => {
           const Icon = iconFor(folder);
           const active = folder.id === selectedId;

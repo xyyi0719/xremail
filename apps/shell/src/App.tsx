@@ -664,6 +664,16 @@ function App() {
                   onToggleStar={handleToggleStar}
                 />
               )}
+              {/* 有账户但还没有文件夹（同步没成功过）：给一句解释，
+                  而不是一片空白——用户会以为应用坏了。 */}
+              {accountId && !folderId && (
+                <div className="list-empty">
+                  <p className="list-empty-title">还没有文件夹</p>
+                  <p className="list-empty-hint">
+                    首次同步成功后，收件箱等文件夹会出现在这里和底部标签栏。
+                  </p>
+                </div>
+              )}
             </section>
 
             <section className="reader-pane" aria-label="邮件正文">
