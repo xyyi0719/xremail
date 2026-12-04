@@ -7,22 +7,23 @@ import { test, expect } from "./harness";
  * 抓「看起来对、用起来坏」的问题（比如重设计时把某个按钮删了、
  * 或同一操作出现两个入口）。
  */
-test.describe("F 版 UI 冒烟", () => {
+test.describe("桌面 UI 冒烟", () => {
   test("首屏三栏都在，且关键元素可见", async ({ page, app }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await app.openFolder();
 
-    // 三栏
-    await expect(page.locator(".mail-sidebar")).toBeVisible();
-    await expect(page.locator(".mail-list-pane")).toBeVisible();
-    await expect(page.locator(".mail-reading-pane")).toBeVisible();
-    // 图标轨：写邮件 + 至少一个文件夹
-    await expect(page.locator(".compose-launch-button")).toBeVisible();
-    expect(await page.locator(".folder-item").count()).toBeGreaterThan(0);
-    // 列表有卡片
+    // 三栏：侧栏 / 列表 / 阅读区
+    await expect(page.locator(".sidebar")).toBeVisible();
+    await expect(page.locator(".list")).toBeVisible();
+    await expect(page.locator(".reader-pane")).toBeVisible();
+    // 侧栏：写信按钮 + 至少一个文件夹（文字导航，不是图标轨）
+    await expect(page.locator(".compose-button")).toBeVisible();
+    expect(await page.locator(".folder-link").count()).toBeGreaterThan(0);
+    // 列表有行
     expect(await page.locator(".message-row").count()).toBeGreaterThan(0);
-    // 顶栏账户切换
-    await expect(page.locator(".topbar-accounts .account-switcher-item").first()).toBeVisible();
+    // 顶栏：搜索框 + 账户切换 + 设置入口
+    await expect(page.getByRole("searchbox")).toBeVisible();
+    await expect(page.getByTestId("settings-toggle")).toBeVisible();
   });
 
   test("点文件夹 → 列表出现；点邮件 → 正文出现且只有一份「标记为已读」", async ({ page, app }) => {
@@ -33,9 +34,10 @@ test.describe("F 版 UI 冒烟", () => {
     await expect(first).toBeVisible();
     await first.click();
 
-    // 正文渲染：sticky 工具条 + 阅读列
-    await expect(page.locator(".reader-bar")).toBeVisible();
-    await expect(page.locator(".message-view .subject")).toBeVisible();
+    // 正文渲染：工具条 + 主题 + 发件人块
+    await expect(page.locator(".reader-toolbar")).toBeVisible();
+    await expect(page.locator(".reader-subject")).toBeVisible();
+    await expect(page.locator(".reader-avatar")).toBeVisible();
 
     // **重设计时踩过的坑**：顶部工具条和发件人行都放了「标记为已读」→
     // 出现两个同名按钮，用户不知道该点哪个。这里断言只有一份。

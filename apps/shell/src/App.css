@@ -9,37 +9,10 @@ body {
   min-height: 100vh;
 }
 
-.app-shell {
-  max-width: 56rem;
-  margin: 0 auto;
-  padding: 2rem 2rem 4rem;
-}
 
-.app-header {
-  display: flex;
-  flex-wrap: nowrap;
-  gap: 1rem;
-  align-items: center;
-  justify-content: space-between;
-}
 
-.app-shell h1 {
-  margin: 0;
-  font-size: 2.25rem;
-  letter-spacing: -0.02em;
-}
 
-.app-subtitle {
-  margin-top: 0.25rem;
-  opacity: 0.7;
-}
 
-.app-error {
-  padding: 0.75rem 1rem;
-  border-radius: 0.5rem;
-  background: color-mix(in srgb, var(--danger) 12%, transparent);
-  color: var(--danger);
-}
 
 .app-ok {
   padding: 0.75rem 1rem;
@@ -57,61 +30,15 @@ body {
  * 配色用 `color-mix` 掺一点 currentColor：浅色主题下自动变深、
  * 深色主题下自动变亮，两种主题都读得清。
  */
-.app-notice {
-  --notice-accent: var(--primary);
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin-top: 0.75rem;
-  padding: 0.75rem 1rem;
-  border-radius: 0.5rem;
-  border: 1px solid color-mix(in srgb, var(--notice-accent) 35%, transparent);
-  background: color-mix(in srgb, var(--notice-accent) 12%, transparent);
-  color: var(--notice-accent);
-  color: color-mix(in srgb, var(--notice-accent) 70%, currentColor);
-}
 
-.app-notice-ok {
-  --notice-accent: var(--success);
-}
 
-.app-notice-info {
-  --notice-accent: var(--primary);
-}
 
-.app-notice-warn {
-  --notice-accent: var(--primary);
-}
 
 /* 「不知道服务器执行了没」跟「服务器明确没接受」不是一回事，配色也分开。 */
-.app-notice-unknown {
-  --notice-accent: var(--primary);
-}
 
-.app-notice-error {
-  --notice-accent: var(--danger);
-}
 
-.app-notice-close {
-  flex: 0 0 auto;
-  padding: 0 0.35rem;
-  font: inherit;
-  line-height: 1;
-  color: inherit;
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  opacity: 0.7;
-}
 
-.app-notice-close:hover {
-  opacity: 1;
-}
 
-.app-loading {
-  opacity: 0.6;
-}
 
 /* ---------------------------------------------------------------- 面板 */
 
@@ -291,121 +218,21 @@ body {
 
 /* ---------------- 文件夹 / 邮件 / 正文 ---------------- */
 
-.folder-list,
-.message-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
 
-.folder-item,
-.message-item {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  width: 100%;
-  text-align: left;
-  padding: 8px 10px;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
 
-.folder-item:hover,
-.message-item:hover {
-  background: var(--hover);
-}
 
-.folder-item-active,
-.message-item-active {
-  border-color: color-mix(in srgb, currentColor 35%, transparent);
-  background: var(--hover);
-}
 
-.folder-name {
-  font-weight: 600;
-}
-
-.folder-detail,
-.message-detail {
-  font-size: 0.85em;
-  opacity: 0.7;
-}
-
-.message-subject {
-  overflow-wrap: anywhere;
-}
-
-.message-unread {
-  font-weight: 700;
-}
-
-.message-star {
-  color: var(--primary);
-  margin-right: 4px;
-}
 
 /* 一行邮件 = 主体 + 行尾的星标按钮。 */
-.message-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 2px;
-}
 
-.message-row .message-item {
-  flex: 1 1 auto;
-  width: auto;
-  min-width: 0;
-}
 
 /* 星标按钮做得很小，别把列表布局挤坏。 */
-.message-star-toggle {
-  flex: 0 0 auto;
-  align-self: center;
-  padding: 2px 6px;
-  font: inherit;
-  font-size: 0.9rem;
-  line-height: 1.4;
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  color: color-mix(in srgb, currentColor 45%, transparent);
-  cursor: pointer;
-}
 
-.message-star-toggle:hover:not(:disabled) {
-  background: var(--hover);
-  color: currentColor;
-}
 
-.message-star-toggle:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
 
-.message-star-toggle-on {
-  color: color-mix(in srgb, var(--primary) 80%, currentColor);
-}
 
-.message-star-toggle .message-star {
-  margin-right: 0;
-  color: color-mix(in srgb, var(--primary) 80%, currentColor);
-}
 
 /* 正文面板里的「标记为已读 / 未读」。 */
-.message-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 0.75rem;
-}
 
 .message-flag-button {
   padding: 0.3rem 0.8rem;
@@ -422,16 +249,6 @@ body {
   background: var(--hover);
 }
 
-.message-body {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  font: inherit;
-  line-height: 1.6;
-  margin: 0;
-  padding: 12px;
-  border-radius: 8px;
-  background: var(--hover);
-}
 
 /*
  * 渲染出来的 HTML 正文（后端已消毒）。
@@ -440,49 +257,16 @@ body {
  * 保留它会把段落拆得稀碎。消毒器已经把它压成了一行一段，
  * 所以这里交给浏览器的默认排版就行。
  */
-.message-body-html {
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
 
-.message-body-html p {
-  margin: 0 0 12px;
-}
 
-.message-body-html p:last-child {
-  margin-bottom: 0;
-}
 
-.message-body-html a {
-  color: var(--accent, currentColor);
-}
 
-.message-body-html table {
-  border-collapse: collapse;
-  max-width: 100%;
-}
 
 .message-body-html td,
-.message-body-html th {
-  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
-  padding: 4px 8px;
-  text-align: left;
-}
 
-.message-body-html img {
-  max-width: 100%;
-}
 
 .message-body-html pre,
-.message-body-html code {
-  font-family: ui-monospace, monospace;
-  font-size: 0.92em;
-}
 
-.message-body-html pre {
-  white-space: pre-wrap;
-  overflow-x: auto;
-}
 
 /* ------------------------------------------------------------ 附件（读信侧） */
 /*
@@ -634,32 +418,9 @@ body {
 /* ---------------------------------------------------------------- 写信 */
 
 /* 「写邮件」入口：只有在账户已选中时才有意义。 */
-.compose-launch {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem;
-  margin-top: 1.5rem;
-}
 
-.compose-launch-button {
-  padding: 0.45rem 1.25rem;
-  font: inherit;
-  color: inherit;
-  background: var(--hover);
-  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
-  border-radius: 0.4rem;
-  cursor: pointer;
-}
 
-.compose-launch-button:hover {
-  background: color-mix(in srgb, currentColor 18%, transparent);
-}
 
-.compose-launch-hint {
-  font-size: var(--text-sm);
-  opacity: 0.7;
-}
 
 .compose-panel {
   margin-top: 1rem;
@@ -737,9 +498,6 @@ body {
   outline-offset: 1px;
 }
 
-.compose-file {
-  font-size: 0.875rem;
-}
 
 .compose-attachments {
   list-style: none;
@@ -830,17 +588,8 @@ body {
   color: color-mix(in srgb, var(--compose-accent) 70%, currentColor);
 }
 
-.compose-result-sent {
-  --compose-accent: var(--success);
-}
 
-.compose-result-uncertain {
-  --compose-accent: var(--primary);
-}
 
-.compose-result-failed {
-  --compose-accent: var(--danger);
-}
 
 .compose-result-detail {
   font-size: 0.875rem;
@@ -934,130 +683,11 @@ body {
 }
 
 /* ===========================================================================
-   三栏邮件布局（参考 Gmail 的「文件夹 | 列表 | 正文」）
-   ===========================================================================
-
-   改造前所有区块纵向堆在一页里：登录后要先滚过大半屏的设置区才看到邮件，
-   而且每次滚动都要重新布局整页。这里改成：
-
-   * 整页是 `height: 100vh` 的 **grid**，只有中栏和右栏各自滚动；
-   * 左栏（文件夹）宽度固定、不参与滚动——它几乎不变，让它跟着滚是浪费；
-   * 设置区默认收起（见 App.tsx 的 `settingsOpen`）。
-
-   **性能上的三点**：
-   1. `contain: layout paint` 把每一栏的重排/重绘限制在栏内——点开一封邮件
-      只重绘右栏，不会让左栏和中栏跟着算一遍布局；
-   2. 各栏各自 `overflow: auto`，滚动时不会触发整页回流；
-   3. 不给列表项加 `transition` / `box-shadow` 之类的动画属性——那会让
-      滚动时的每一帧都重新合成，长列表上很容易掉帧。
-*/
-
-.app-shell {
-  max-width: none;
-  height: 100vh;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  /* 头部/提示自适应，主体吃掉剩下的高度。 */
-  grid-template-rows: auto auto auto auto 1fr;
-  overflow: hidden;
-}
-
-.app-header {
-  padding: 0.75rem 1.25rem 0.5rem;
-}
-
-.app-title {
-  font-size: 1.5rem;
-}
-
-.app-settings {
-  margin: 0 1.25rem 0.5rem;
-  border: 1px solid var(--app-border, var(--border));
-  border-radius: 8px;
-  /* 收起时只占一行——这是「首屏就能看到邮件」的关键。 */
-  flex: 0 0 auto;
-}
-
-.app-settings-summary {
-  cursor: pointer;
-  padding: 0.5rem 0.75rem;
-  font-weight: 600;
-  user-select: none;
-}
-
-.app-settings-hint {
-  font-weight: 400;
-  opacity: 0.65;
-  margin-left: 0.5rem;
-}
-
-.app-settings-body {
-  padding: 0 0.75rem 0.75rem;
-  max-height: 45vh;
-  overflow: auto;
-}
-
-.mail-layout {
-  display: grid;
-  /* 左窄、中中、右宽——与 Gmail 的比例接近。 */
-  grid-template-columns: minmax(11rem, 14rem) minmax(16rem, 22rem) minmax(0, 1fr);
-  min-height: 0; /* grid 子项要能收缩，否则内部 overflow 不生效 */
-  overflow: hidden;
-  border-top: 1px solid var(--app-border, var(--border));
-}
-
-.mail-sidebar,
-.mail-list-pane,
-.mail-reading-pane {
-  min-height: 0;
-  overflow-y: auto;
-  padding: 0.75rem;
-  /* 把重排/重绘限制在栏内：点开邮件只重绘右栏。 */
-  contain: layout paint;
-}
-
-.mail-sidebar {
-  border-right: 1px solid var(--app-border, var(--border));
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.mail-list-pane {
-  border-right: 1px solid var(--app-border, var(--border));
-}
-
-.compose-launch-button {
-  width: 100%;
-}
 
 /* 窄屏（窗口小于 900px）退回单栏堆叠：宁可要能看，也不要挤成三条缝。 */
 @media (max-width: 900px) {
-  .app-shell {
-    height: auto;
-    overflow: visible;
-  }
 
-  .mail-layout {
-    grid-template-columns: minmax(0, 1fr);
-    overflow: visible;
-  }
 
-  .mail-sidebar,
-  .mail-list-pane,
-  .mail-reading-pane {
-    overflow: visible;
-    contain: none;
-    border-right: none;
-    border-bottom: 1px solid var(--app-border, var(--border));
-  }
-}
-
-/* DKIM 表单默认收起：状态行始终可见，展开才占地方。 */
-.dkim-details {
-  margin-top: 0.5rem;
-}
 
 .dkim-summary {
   cursor: pointer;
@@ -1065,6 +695,8 @@ body {
   font-size: 0.9rem;
   opacity: 0.8;
 }
+
+} /* @media (max-width: 900px) 结束 */
 
 /* ===========================================================================
    写信面板：右下角浮层（Gmail 的做法）
@@ -1099,8 +731,7 @@ body {
 }
 
 /* 浮层里那个正文框不要再固定宽度——跟着面板走。 */
-.compose-panel textarea,
-.compose-panel .rich-text-editor {
+.compose-panel textarea {
   width: 100%;
   box-sizing: border-box;
 }
@@ -1201,82 +832,9 @@ body {
   gap: 0.25rem;
 }
 
-.account-switcher-item {
-  text-align: left;
-  padding: 0.4rem 0.6rem;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  background: none;
-  cursor: pointer;
-  font: inherit;
-  color: inherit;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 
-.account-switcher-item:hover {
-  background: var(--hover);
-}
 
 /* 选中态用**主色**而不是 `currentColor`：
-   `currentColor 10%` 在深色模式下是「白色叠 10%」，整块发亮、跟周围的
-   深色面板打架（深色截图里一眼能看到）。主色的低透明度叠加在两种模式下
-   都读得出「这是当前账户」。 */
-.account-switcher-item-active {
-  background: color-mix(in srgb, var(--primary) 12%, transparent);
-  border-color: color-mix(in srgb, var(--primary) 40%, transparent);
-  font-weight: 600;
-}
-
-/* ---------------------------------------------------------------------------
-   虚拟列表的**行高契约**
-   ---------------------------------------------------------------------------
-
-   `VirtualList.tsx` 里的 `ROW_HEIGHT = 56` 与这里的 `height: 56px`
-   必须是同一个数。两个数值不同步的表现是：滚到底部时最后几行露不出来，
-   或者中间出现一条空白缝隙——两种都很难一眼看出根因。
-
-   所以这里是**定高**：主题与发件人各占一行、超出省略。要改成两行主题的话，
-   虚拟化就得换成测量式实现（见 VirtualList 的注释）。
-   --------------------------------------------------------------------------- */
-.message-panel {
-  display: flex;
-  flex-direction: column;
-  /* 让列表吃掉剩余高度，滚动条落在面板内部而不是整个中栏。 */
-  min-height: 0;
-  height: 100%;
-  /* 中栏本身有 padding，但面板撑满后标题会顶到边框上——补一点内边距，
-     让「邮件（n）」与上边框之间透口气（截图里发现）。 */
-  padding: 0.25rem;
-  box-sizing: border-box;
-}
-
-.message-list {
-  min-height: 0;
-  flex: 1 1 auto;
-}
-
-.message-row {
-  height: 56px;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-}
-
-.message-item {
-  min-width: 0;
-  flex: 1 1 auto;
-  height: 100%;
-}
-
-.message-subject,
-.message-detail {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 
 /* ===========================================================================
    视觉统一层（参考 shadcn/ui 的形状与交互规范）
@@ -1308,9 +866,6 @@ button {
    每一行进出视口都带着 120ms 的过渡——滚动用例的耗时从 1.0s 涨到 11.9s
    （2026-11-10 实测，帧时间没变但总时长翻十倍）。
    列表行的 hover 反馈靠颜色变化就够了，不需要过渡。 */
-button:not(.message-item):not(.message-star-toggle):not(.folder-item) {
-  transition: background-color 120ms ease, border-color 120ms ease;
-}
 
 /* 键盘焦点：只有键盘操作才显示。 */
 button:focus-visible,
@@ -1338,7 +893,6 @@ select:hover {
 }
 
 /* 主按钮：整页只有「写邮件」和「发送」用主色，其余都是次级。 */
-.compose-launch-button,
 .account-save-dkim,
 .compose-send,
 button[type="submit"] {
@@ -1351,14 +905,12 @@ button[type="submit"] {
   cursor: pointer;
 }
 
-.compose-launch-button:hover:not(:disabled),
 .account-save-dkim:hover:not(:disabled),
 .compose-send:hover:not(:disabled),
 button[type="submit"]:hover:not(:disabled) {
   background: color-mix(in srgb, var(--primary) 88%, black);
 }
 
-.compose-launch-button:disabled,
 .account-save-dkim:disabled,
 .compose-send:disabled,
 button[type="submit"]:disabled {
@@ -1370,20 +922,10 @@ button[type="submit"]:disabled {
 .account-delete,
 .account-clear-dkim,
 .compose-drafts-new,
-button.secondary {
-  background: var(--background);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: var(--space-1) var(--space-3);
-  cursor: pointer;
-}
 
 .account-delete:hover,
 .account-clear-dkim:hover,
 .compose-drafts-new:hover,
-button.secondary:hover {
-  background: var(--hover);
-}
 
 /* 面板：靠 1px 边框分层，不用阴影——阴影多了就是「不简洁」。 */
 .panel {
@@ -1399,24 +941,10 @@ button.secondary:hover {
 }
 
 /* 三栏之间的分隔线用 token，别再用 --app-border 的兜底值。 */
-.mail-sidebar,
-.mail-list-pane,
-.mail-reading-pane {
-  border-color: var(--border);
-}
 
 /* 选中的行：用主色的低透明度叠加，而不是整块铺满主色——铺满会把文字
    压得看不清，也不利于扫读。 */
-.message-item-active {
-  background: color-mix(in srgb, var(--primary) 12%, transparent);
-  border-color: color-mix(in srgb, var(--primary) 40%, transparent);
-}
 
-.folder-item-active {
-  background: color-mix(in srgb, var(--primary) 12%, transparent);
-  border-color: color-mix(in srgb, var(--primary) 40%, transparent);
-  font-weight: 600;
-}
 
 /* ---------------------------------------------------------------------------
    列表与文件夹的密度：参考 Gmail 的紧凑节奏
@@ -1428,25 +956,9 @@ button.secondary:hover {
    改行高必须**同时**改 `VirtualList.tsx` 的 `ROW_HEIGHT`（同一份契约）。
    这里取 48px。
    --------------------------------------------------------------------------- */
-.message-row {
-  height: 48px;
-}
 
-.message-item {
-  padding: 4px 10px;
-  gap: 1px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
-}
 
-.message-item:hover {
-  background: var(--hover);
-}
 
-.message-subject {
-  font-size: var(--text-base);
-  line-height: 1.35;
-}
 
 .message-detail {
   font-size: var(--text-xs);
@@ -1455,60 +967,17 @@ button.secondary:hover {
 }
 
 /* 未读：靠字重与颜色区分，不额外加圆点——列表里已经够多元素了。 */
-.message-unread {
-  font-weight: 650;
-  color: var(--foreground);
-}
 
-.folder-item {
-  border-radius: var(--radius-sm);
-  padding: 6px 10px;
-  font-size: var(--text-base);
-}
 
-.folder-item:hover {
-  background: var(--hover);
-}
 
 /* 星标：默认弱化，加星后才醒目——避免整列都是黄星。 */
-.message-star-toggle {
-  border: none;
-  background: none;
-  color: var(--muted-foreground);
-  opacity: 0.55;
-  cursor: pointer;
-  padding: 2px 6px;
-  border-radius: var(--radius-sm);
-}
 
-.message-star-toggle:hover {
-  opacity: 1;
-  background: var(--hover);
-}
 
-.message-star-toggle-on {
-  color: oklch(78% 0.16 85);
-  opacity: 1;
-}
 
 /* 顶栏的设置入口：次级按钮的观感，放在头部一行里。 */
-.settings-toggle {
-  background: var(--background);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: var(--space-2) var(--space-3);
-  font-size: var(--text-sm);
-  cursor: pointer;
-}
 
-.settings-toggle:hover {
-  background: var(--hover);
-}
 
 /* 顶栏的设置入口：不占整行，跟在头部信息后面。 */
-.app-header .settings-toggle {
-  margin-left: auto;
-}
 
 /* ---------------------------------------------------------------------------
    通知条 → 浮层 Toast
@@ -1521,271 +990,8 @@ button.secondary:hover {
    成功/信息类 6 秒自动消失（App.tsx 里的定时器）；错误/警告常驻待手动关。
    testid 与 `app-notice-ok/error` 类名是**测试契约**，不许改。
    --------------------------------------------------------------------------- */
-.app-notice {
-  position: fixed;
-  left: 1rem;
-  bottom: 1rem;
-  z-index: 40;
-  max-width: min(24rem, calc(100vw - 2rem));
-  box-shadow: 0 4px 16px rgb(0 0 0 / 14%);
-  border-radius: var(--radius);
-  animation: none;
-}
 
-
-/* ===========================================================================
-   F 版视觉（图标轨 + 卡片列表 + 阅读列）——2026-11-12 用户选定的方向
-   ===========================================================================
-
-   设计依据见 docs/UI_DESIGN.md。要点：
-   * 56px 图标轨在最左，文件夹不再单独占一栏（收进图标轨 + 列表标题）
-   * 列表项从"平铺行"改为**独立圆角卡片**（Gmail 2026 新版方向）
-   * 正文放宽到 860px、加 sticky 工具条、编号列表用圆形序号
-   * 主色仍只有 --primary 一个
-
-   这一层**只改外观**：所有 data-testid 原样保留，99 条单测与 12 条 E2E 不用改。
-*/
-
-/* ---- 整体骨架 ---- */
-.app-shell { display: grid; grid-template-rows: auto auto auto 1fr auto; height: 100vh; }
-
-.app-header {
-  display: flex; align-items: center; gap: var(--space-3);
-  padding: var(--space-2) var(--space-4);
-  background: var(--card); border-bottom: 1px solid var(--border);
-}
-.app-title { font-size: var(--text-xl); font-weight: 650; letter-spacing: -.01em; margin: 0; }
-.app-subtitle { display: none; }  /* 副标题在图标化的顶栏里是噪音 */
-.app-settings { display: none; }  /* 设置已进抽屉，顶栏只留 ⚙ 按钮 */
-
-/* 顶栏里的搜索条（如果 SearchPanel 放这儿）与动作组 */
-/* 设置按钮贴右：吃掉剩余空间。 */
-.app-header .settings-toggle { margin-left: auto; }
-
-/* ---- 三栏 ---- */
-.mail-layout {
-  grid-template-columns: 56px minmax(280px, 330px) minmax(0, 1fr);
-  background: var(--background);
-}
-
-/* 左栏：图标轨 */
-.mail-sidebar {
-  padding: var(--space-2) 0;
-  display: flex; flex-direction: column; align-items: center; gap: 4px;
-  background: var(--card); border-right: 1px solid var(--border);
-}
-.folder-rail { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; }
-.mail-sidebar .folder-item {
-  position: relative; width: 40px; height: 40px; padding: 0; border: 0;
-  border-radius: 10px; background: none; display: grid; place-items: center;
-  color: var(--muted-foreground); cursor: pointer;
-}
-.mail-sidebar .folder-item:hover { background: var(--hover); color: var(--foreground); }
-.mail-sidebar .folder-item-active {
-  background: color-mix(in srgb, var(--primary) 12%, transparent);
-  color: var(--primary);
-}
-/* 选中项左侧竖条（Gmail 式的"当前位置"标记） */
-.mail-sidebar .folder-item-active::before {
-  content: ""; position: absolute; left: -8px; top: 10px; bottom: 10px; width: 3px;
-  border-radius: 0 3px 3px 0; background: var(--primary);
-}
-.mail-sidebar .compose-launch-button {
-  width: 40px; height: 40px; padding: 0; margin-bottom: var(--space-2);
-  border-radius: 12px;
-  display: grid; place-items: center;
-  /* 图标由 FolderRail 里的 <PenLine> 渲染——**不要再加 ::after 字符**，
-     否则会和图标叠在一起（截图里那个小方块就是这么来的）。 */
-}
-.mail-sidebar .compose-launch-button svg { width: 18px; height: 18px; }
-
-/* 账户切换器收到图标轨下方（窄） */
-.account-switcher { width: 100%; padding: 0 4px; }
-.account-switcher-item {
-  padding: 6px 4px; font-size: 10px; text-align: center;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-
-/* 文件夹列表：图标化竖排 */
-
-
-/* 中栏：卡片列表 */
-.mail-list-pane { background: var(--card); border-right: 1px solid var(--border); }
-.message-panel { padding: var(--space-2) var(--space-2) 0; }
-.message-panel .panel-title {
-  font-size: 17px; font-weight: 650; padding: var(--space-1) var(--space-2) var(--space-2);
-  margin: 0;
-}
-.message-list { padding: 0 var(--space-1) var(--space-2); }
-
-/* 卡片化：行与行之间留缝，独立圆角 */
-.message-row {
-  height: 48px; margin-bottom: 6px; padding: 0;
-  border: 1px solid var(--line-2, var(--border));
-  border-radius: var(--radius); background: var(--card);
-  transition: border-color .12s, box-shadow .12s;
-}
-.message-row:hover { border-color: var(--border); box-shadow: 0 1px 2px rgb(16 24 40 / 5%); }
-.message-item { border: 0; background: none; padding: 4px 10px; }
-.message-item-active {
-  background: color-mix(in srgb, var(--primary) 10%, transparent);
-}
-.message-row:has(.message-item-active) {
-  border-color: color-mix(in srgb, var(--primary) 50%, transparent);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--primary) 16%, transparent);
-}
-
-/* 正文：阅读列 + sticky 工具条 */
-.mail-reading-pane { background: var(--card); }
-/* MessageView 内部结构由组件自己决定，这里只放宽容器 */
-.message-view, .mail-reading-pane > * { max-width: 860px; margin: 0 auto; }
-
-/* 顶栏的账户切换：横向胶囊，当前账户主色底 */
-.topbar-accounts { display: flex; align-items: center; gap: 6px; }
-/* 顶栏顺序：标题 · 账户 · [弹性] · 设置。设置按钮吃掉剩余空间实现右对齐。 */
-.settings-toggle { margin-left: auto; }
-.topbar-accounts .account-switcher { flex-direction: row; padding: 0; width: auto; }
-.topbar-accounts .account-switcher-item {
-  width: auto; padding: 5px 12px; font-size: var(--text-sm); text-align: left;
-  border: 1px solid var(--border); border-radius: var(--radius-pill);
-}
-.topbar-accounts .account-switcher-item:hover { background: var(--hover); }
-.topbar-accounts .account-switcher-item-active {
-  background: var(--primary); color: var(--primary-foreground);
-  border-color: var(--primary);
-}
-
-/* ---- MessageView 的 F 版结构（sticky 工具条 + 阅读列）---- */
-.message-view { display: flex; flex-direction: column; height: 100%; min-height: 0; padding: 0; }
-.reader-bar {
-  position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 4px;
-  padding: var(--space-2) var(--space-4);
-  background: color-mix(in srgb, var(--card) 90%, transparent);
-  backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--border);
-}
-.reader-bar .grow { flex: 1; }
-.reader-bar .icon-btn {
-  width: 32px; height: 32px; border: 0; background: none; border-radius: var(--radius-sm);
-  display: grid; place-items: center; color: var(--muted-foreground); cursor: pointer;
-}
-.reader-bar .icon-btn:hover { background: var(--hover); color: var(--foreground); }
-.reader-status { font-size: var(--text-xs); color: var(--muted-foreground); }
-
-.reader-inner {
-  width: 100%; max-width: 860px; margin: 0 auto;
-  padding: var(--space-5) var(--space-5) 72px;
-}
-.reader-attachments { padding-top: 0; }
-
-.message-view .subject {
-  font-size: 22px; line-height: 1.3; font-weight: 680; letter-spacing: -.018em;
-  margin: 0 0 var(--space-4); padding: 0; border: 0;
-}
-.message-view .sender {
-  display: flex; align-items: center; gap: 12px;
-  padding-bottom: var(--space-4); border-bottom: 1px solid var(--border); margin-bottom: var(--space-5);
-}
-.message-view .sender .av {
-  width: 38px; height: 38px; border-radius: 50%; flex: none;
-  background: color-mix(in srgb, var(--primary) 16%, transparent);
-  color: var(--primary); display: grid; place-items: center; font-weight: 650; font-size: 14px;
-}
-.message-view .sender .who { min-width: 0; }
-.message-view .sender .who b { display: block; font-size: var(--text-sm); font-weight: 650; }
-.message-view .sender .who span { font-size: var(--text-xs); color: var(--muted-foreground); }
-.message-view .sender .acts { margin-left: auto; }
-
-.message-view .message-body { padding: var(--space-3) 0; font-size: 15px; line-height: 1.8; }
-.message-view .message-body p { margin: 0 0 16px; }
-.message-view .chip {
-  display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 12px;
-  border: 1px solid var(--border); border-radius: var(--radius-pill);
-  background: var(--card); color: var(--foreground); font-size: var(--text-sm); cursor: pointer;
-}
-.message-view .chip:hover { background: var(--hover); }
-
-/* ===========================================================================
-   移动端（窄屏 < 700px）：列表 ↔ 详情「整页切换」
-   ===========================================================================
-
-   参考 Gmail 手机端（2026 版）：
-   * 浅灰底 + 每封邮件独立白卡片
-   * **列表和正文不是并排**，而是整页切换——手机上三栏并排每栏只剩一百多像素，
-     文字全被挤成一列。
-   * 进正文后顶部有返回箭头回列表
-   * 写信是右下角的圆角胶囊浮层
-
-   实现：用 `.mail-layout[data-mobile-view]` 决定显示哪一栏，纯 CSS，
-   不改任何组件逻辑、也不加 JS 监听（滚动/尺寸变化不触发重排）。
-   =========================================================================== */
-@media (max-width: 700px) {
-  /* 骨架屏/主布局都变单列 */
-  .app-shell { grid-template-rows: auto 1fr auto; height: 100vh; }
-
-  /* 顶栏压缩：版本/数据目录那堆信息在手机上没价值 */
-  .app-header { padding: var(--space-2) var(--space-3); gap: var(--space-2); }
-  .topbar-accounts .account-switcher-item { max-width: 8rem; }
-
-  .mail-layout {
-    /* 单栏：图标轨 + 内容区。文件夹仍以图标形式常驻左侧（56px 足够窄）。 */
-    grid-template-columns: 56px minmax(0, 1fr);
-    min-height: 0;
-  }
-
-  /* 列表与详情：按 data-mobile-view 二选一 */
-  .mail-layout[data-mobile-view="list"] .mail-reading-pane { display: none; }
-  .mail-layout[data-mobile-view="detail"] .mail-list-pane { display: none; }
-
-  /* 单栏时去掉中栏的右边框（它是给三栏分隔用的） */
-  .mail-list-pane { border-right: 0; }
-
-  /* 列表卡片：更松的触控目标，圆角更大（Gmail 手机端的观感） */
-  .message-row { height: 64px; margin-bottom: 8px; border-radius: 12px; }
-  .message-item { padding: 8px 12px; }
-  .message-subject { font-size: 15px; }
-  .message-detail { font-size: 12.5px; }
-
-  /* 列表标题栏 */
-  .message-panel .panel-title { font-size: 19px; padding-bottom: var(--space-3); }
-
-  /* 正文：铺满、去掉阅读列的左右大留白 */
-  .reader-inner { padding: var(--space-4) var(--space-4) 80px; max-width: none; }
-  .message-view .subject { font-size: 19px; }
-  .message-view .message-body { font-size: 16px; line-height: 1.85; }
-
-  /* 正文工具条：贴顶、按钮放大到可点 */
-  /* 发件人行在窄屏换行：否则「标记为已读」按钮贴到右边缘还没留白。 */
-  .message-view .sender { flex-wrap: wrap; }
-  .message-view .sender .acts { margin-left: 0; width: 100%; }
-  .reader-bar { padding: var(--space-2) var(--space-3); }
-  .reader-bar .icon-btn { width: 40px; height: 40px; }
-
-  /* 移动端返回按钮：只在窄屏出现 */
-  .mobile-back {
-    display: flex; align-items: center; gap: 6px;
-    position: sticky; top: 0; z-index: 3;
-    width: 100%; padding: var(--space-2) var(--space-3);
-    border: 0; border-bottom: 1px solid var(--border);
-    background: var(--card); color: var(--primary);
-    font-size: var(--text-base); font-weight: 600; cursor: pointer;
-  }
-  .mobile-back:active { background: var(--hover); }
-
-  /* 写信浮层：全屏化（手机上没有"右下角小窗"的空间） */
-  .compose-panel {
-    inset: 0; right: 0; bottom: 0; width: 100%; max-height: 100vh;
-    border-radius: 0; padding: var(--space-4);
-  }
-
-  /* 设置抽屉：全宽 */
-  .mail-layout ~ * , .app-shell > * { min-width: 0; }
-}
-
-/* 桌面端默认隐藏返回按钮 */
-.mobile-back { display: none; }
-
-/* ---- WebDAV 账户同步面板 ---- */
+/* ---- WebDAV 账户同步面板（设置抽屉里）---- */
 .vault-actions { display: flex; gap: var(--space-2); flex-wrap: wrap; }
 .vault-actions .btn-primary,
 .vault-actions .btn-secondary {
@@ -1805,112 +1011,3 @@ button.secondary:hover {
 .vault-ok { background: color-mix(in srgb, #15803d 10%, transparent); color: #15803d; }
 .vault-warn { background: color-mix(in srgb, #b45309 10%, transparent); color: #b45309; }
 .vault-err { background: color-mix(in srgb, var(--danger) 10%, transparent); color: var(--danger); }
-
-/* ===========================================================================
-   Taste 审计修正（2026-11-23）
-   ===========================================================================
-
-   按 taste-skill 的检查清单在 1440/1024/768/390 四档下审出三个结构性缺陷，
-   这一层只修它们，不动已有的视觉系统（token / 组件类都不改）：
-
-   1. `empty-area`：不选邮件时右侧整片空白 → 给空态占位（见 App.tsx）。
-   2. `empty-area`/`section-air`：列表栏在宽屏下太窄（280-330px），右侧空成一片
-      → 列表栏给到随屏宽增长的合理上限，正文区最少占到 45%。
-   3. `section-gaps`：列表卡片间距与面板内边距在宽屏下显得松散 → 收紧。
-*/
-
-/* 1. 三栏比例：图标轨窄、列表随屏增长、正文吃满剩余。 */
-@media (min-width: 1000px) {
-  .mail-layout {
-    grid-template-columns: 56px clamp(300px, 28vw, 420px) minmax(0, 1fr);
-  }
-}
-
-/* 2. 空态占位：居中、克制，不喧宾夺主。 */
-.reading-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
-  gap: var(--space-2);
-  color: var(--muted-foreground);
-  text-align: center;
-  padding: var(--space-6);
-}
-.reading-empty svg { opacity: .35; }
-.reading-empty-title {
-  margin: 0;
-  font-size: var(--text-lg);
-  font-weight: 600;
-  color: var(--foreground);
-}
-.reading-empty-hint {
-  margin: 0;
-  font-size: var(--text-sm);
-  max-width: 34ch;
-  line-height: 1.6;
-}
-.reading-empty-hint kbd {
-  font: 11px/1 ui-monospace, monospace;
-  padding: 2px 6px;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  background: var(--muted);
-}
-
-/* 3. 列表卡片：宽屏下别拉得太长，内容与边框贴紧。 */
-@media (min-width: 1000px) {
-  .message-list { padding: 0 var(--space-2) var(--space-3); }
-  .message-row { margin-bottom: 5px; }
-}
-
-/* 状态栏：常驻底部，低调。 */
-.app-shell { grid-template-rows: auto 1fr auto !important; }
-.app-statusbar {
-  display: flex; align-items: center; gap: 6px;
-  padding: 4px var(--space-4);
-  font-size: 11px; color: var(--muted-foreground);
-  border-top: 1px solid var(--border); background: var(--card);
-  justify-content: flex-end;
-}
-.app-statusbar-sep { opacity: .5; }
-
-/* ===========================================================================
-   入场动画（纯 CSS，不用 GSAP）
-   ===========================================================================
-
-   ## 为什么最终没用 GSAP
-
-   试用过 GSAP（taste/GSAP skill 都推荐）。但它给产物加了 **+28KB gzip**
-   （112→140KB），只为 3 个淡入效果——而本项目对首屏速度敏感（用户明确要求
-   「页面要快」）。同样的效果用 CSS `@keyframes` 是 **0 字节**。
-   ponytail 第 4 条：不要为几行代码引入依赖。
-
-   ## 做了什么
-
-   1. 邮件列表卡片：入场依次上移淡入（`animation-delay` 做 stagger）。
-   2. 正文：切换时淡入。
-   3. **`prefers-reduced-motion` 下全部静止**（可访问性底线，taste 与 GSAP 都要求）。
-*/
-@keyframes xr-rise {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: none; }
-}
-.message-row { animation: none; }
-
-/* 正文入场：**短、且不用 `both` 填充**。
-   用 `both` 会让正文在动画期间保持 opacity:0，切邮件时正文"迟迟不出现"，
-   实测把切邮件最慢耗时从 111ms 拖到 468ms（性能用例抓到的真回归）。
-   去掉 fill 后元素一开始就是最终状态的可交互元素，动画只是视觉糖。 */
-.message-view .reader-inner { animation: xr-rise 0.16s ease-out; }
-
-/* 列表只在**首次挂载**时整体淡入一次。不挂在每一行上：
-   行级动画会在每次切换选中时重播，让刚渲染的卡片短暂不可见，
-   实测把切邮件最慢耗时从 105ms 拖到 463ms（性能用例抓到的真回归）。 */
-.message-list { animation: xr-fade 0.3s ease-out; }
-@keyframes xr-fade { from { opacity: 0; } to { opacity: 1; } }
-
-@media (prefers-reduced-motion: reduce) {
-  .message-list, .message-view .reader-inner { animation: none; }
-}

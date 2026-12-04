@@ -16,7 +16,7 @@ import type {
   MessageBody,
   SendResult,
 } from "../types";
-import type { SearchHit } from "../components/SearchPanel";
+import type { SearchHit } from "../components/HeaderSearch";
 import type { InvokeArgs, InvokeImpl } from "./tauriState";
 
 /**

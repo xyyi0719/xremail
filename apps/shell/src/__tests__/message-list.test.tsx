@@ -13,7 +13,7 @@ describe("邮件列表", () => {
   it("未读与已读有明确的区分", () => {
     render(
       <MessageList
-        messages={[
+        ordered={[
           makeMessage({ id: "m1", uid: 1, subject: "未读那封", flags: 0 }),
           makeMessage({
             id: "m2",
@@ -28,14 +28,14 @@ describe("邮件列表", () => {
       />,
     );
 
-    expect(screen.getByText("未读那封")).toHaveClass("message-unread");
-    expect(screen.getByText("已读那封")).not.toHaveClass("message-unread");
+    expect(screen.getByText("未读那封")).toHaveClass("row-unread");
+    expect(screen.getByText("已读那封")).not.toHaveClass("row-unread");
   });
 
   it("星标按钮的无障碍状态跟着星标走", () => {
     render(
       <MessageList
-        messages={[
+        ordered={[
           makeMessage({ id: "m1", uid: 1, subject: "普通那封", flags: 0 }),
           makeMessage({
             id: "m2",
@@ -67,7 +67,7 @@ describe("邮件列表", () => {
 
     render(
       <MessageList
-        messages={[message]}
+        ordered={[message]}
         selectedUid={null}
         onSelect={() => {}}
         onToggleStar={(m) => {
@@ -83,13 +83,13 @@ describe("邮件列表", () => {
   it("没有邮件时给出空状态提示", () => {
     render(
       <MessageList
-        messages={[]}
+        ordered={[]}
         selectedUid={null}
         onSelect={() => {}}
         onToggleStar={() => {}}
       />,
     );
 
-    expect(screen.getByText("这个文件夹里没有邮件。")).toBeInTheDocument();
+    expect(screen.getByText("这个文件夹里没有邮件")).toBeInTheDocument();
   });
 });

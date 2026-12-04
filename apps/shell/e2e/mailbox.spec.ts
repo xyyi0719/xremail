@@ -10,22 +10,19 @@ import { expect, test } from "./harness";
 test("打开文件夹后邮件列表按时间倒序显示标题和发件人", async ({ app, page }) => {
   await app.openFolder();
 
-  // 列表标题带条数（两封）。
-  await expect(page.getByRole("heading", { name: "邮件（2）" })).toBeVisible();
+  // 工具条上显示当前文件夹名与条数（两封）。
+  await expect(page.locator(".list-count")).toContainText("收件箱");
+  await expect(page.locator(".list-count-num")).toHaveText("2");
 
-  const subjects = page.locator(".message-subject");
+  const subjects = page.locator(".row-subject");
   await expect(subjects).toHaveCount(2);
   // uid 大的（新的一封）在上面。
   await expect(subjects.nth(0)).toHaveText("季度预算评审安排");
   await expect(subjects.nth(1)).toHaveText("上周的项目周报");
 
   // 每行还带发件人，用户不点开也能判断这封要不要看。
-  await expect(page.locator(".message-detail").nth(0)).toHaveText(
-    "boss@example.com",
-  );
-  await expect(page.locator(".message-detail").nth(1)).toHaveText(
-    "reports@example.com",
-  );
+  await expect(page.locator(".row-from").nth(0)).toHaveText("boss@example.com");
+  await expect(page.locator(".row-from").nth(1)).toHaveText("reports@example.com");
 
   // 打开文件夹确实向后端要了列表，参数是当前账户 + 收件箱。
   const daemon = await app.daemon();

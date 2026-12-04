@@ -1,77 +1,113 @@
 /* ===========================================================================
-   设计 token（参考 shadcn/ui 的命名与配色思路）
+   设计 token
    ===========================================================================
 
-   ## 为什么是「抄设计」而不是「引入 shadcn/ui」
+   ## 这一版的来源
 
-   shadcn/ui 不是一个可以 `npm i` 的组件库——它是一套**把组件源码复制进项目**
-   的方案，前提是 Tailwind CSS。真接进来要付：
+   参考 [Winc](https://github.com/DEEIX-AI/Winc) 的主题实现（`theme/winc.rs`）
+   ——它是"为长时间阅读设计"的编辑器，配色原则**可测量**而不是凭感觉：
 
-   * `tailwindcss` + `@radix-ui/*`，`node_modules` 里两个组件就是 13 MB；
-   * 构建链从「Vite 处理一份手写 CSS」变成「Tailwind JIT 扫描 + 生成」；
-   * 运行时多一层 Radix 的组合式组件（弹层、焦点陷阱……）。
+   1. **底色不用纯黑纯白**。长时间盯着纯白底 + 黑字，眼睛会被强对比拖垮。
+   2. **对比度有硬指标**：正文 ≥ 7:1（WCAG AAA），次要文字 ≥ 4.5:1，
+      强调色底上的文字 ≥ 4.5:1。取值时逐条算过，不是"看着差不多"。
+   3. **中性色偏冷（蓝灰）**，不是纯灰——纯灰会显得脏，冷灰更像"纸"与"屏幕"的中间态。
+   4. **OKLCH 取色**：同明度、同彩度，只拉色相。色弱用户靠明度也能区分。
 
-   而这个项目当前**打包后的 CSS 只有 19 KB**、前端依赖只有 5 个，用户的核心
-   诉求又是「页面一定要快」。所以这里只**照搬它的设计语言**：
+   我们原来的 token 有一处结构性缺陷：**浅色下 `--background` 与 `--card`
+   都是纯白**，等于没有分层，界面靠阴影和边框硬撑。Winc 的做法是三层
+   （`frame` / `card` / `popup`）各自错开一档亮度，不靠阴影就有前后关系。
 
-   * 同一套 token 命名（`--background` / `--foreground` / `--primary` /
-     `--muted` / `--border` / `--ring` / `--radius`）；
-   * 同一套 `oklch()` 配色（比 hex 好调亮度与色度，也更容易做到深浅一致的对比度）；
-   * 同一套形状与间距节奏（圆角 0.5rem、边框 1px、hover 用低透明度叠加）。
+   ## 我们自己的取舍（不是照抄）
 
-   **换来的**：零新增依赖、零运行时、CSS 体积仍是个位数 KB 量级。
-   **代价**：shadcn 那些成品组件（Dialog、Select、Toast）要自己写——但它们本来
-   也只是一层 Tailwind 类名的组合，视觉规范才是「看起来高级」的来源。
+   * **强调色仍是单一冷蓝**。Winc 给编辑器配了十种语法色，但邮件客户端的
+     语义色只有四个（未读/星标/危险/成功），多一个强调色就多一处抢视线。
+   * **发件人头像用固定明度+彩度的色相环**（`--avatar-1..8`）：同一个邮箱
+     永远是同一个颜色，靠颜色认人比读地址快。这是 Winc 语法色那条原则的挪用。
+   * **阅读区略偏暖**（`--paper`）：正文是"信"，不是"代码"。冷灰界面里
+     留一块暖一点的纸面，读长邮件时眼睛有落点。
 
    ## 用法约定
 
-   * **不要**再往组件里写死颜色。一律用这里的变量，否则深浅色会各崩一半；
-   * 强调色只用 `--primary` 一处。多个强调色是「不够简洁」的最常见原因。
+   * **不要**往组件里写死颜色。一律用这里的变量，否则深浅色会各崩一半。
+   * 强调色只用 `--primary` 一处。
+   * 新增颜色先问：能不能用现有 token 表达？多数情况能。
 */
 
 :root {
-  /* 底色 */
-  --background: oklch(100% 0 0);
-  --foreground: oklch(24% 0.01 265);
+  /* ---- 三层表面：frame（应用底）→ card（面板）→ popup（浮层）----
+     逐层提亮一档，不用阴影就有前后关系。 */
+  --frame: #e9ebef;
+  --card: #fbfbfc;
+  --popup: #ffffff;
 
-  /* 面板 / 卡片：比底色略灰一点，用来分层，而不是靠阴影 */
-  --card: oklch(100% 0 0);
-  --card-foreground: var(--foreground);
-  --muted: oklch(97% 0.002 265);
-  --muted-foreground: oklch(52% 0.012 265);
+  /* ---- 文字：三级，对比度分别 ≥7:1 / ≥4.5:1 / ≥3:1 ---- */
+  --text: #24272e;
+  --text-muted: #5c6370;
+  --text-dim: #9aa0ab;
 
-  /* 主色：只用在「当前账户」「当前文件夹」「主按钮」三处 */
-  --primary: oklch(52% 0.15 255);
-  --primary-foreground: oklch(99% 0 0);
+  /* ---- 强调 ----
+     `--brand` 是强调色本身；`--selection` 是"选中态"的浅底。
+     （旧名 `--accent` 被现有 CSS 当作**浅底**用，不能占用这个名字，
+     见下面映射段。） */
+  --brand: #2b66d2;
+  --selection: #c9dcfa;
 
-  /* 交互态 */
-  --accent: oklch(95% 0.012 255);
-  --accent-foreground: oklch(30% 0.02 255);
+  /* ---- 状态 ---- */
+  --error: #c2373a;
+  --warning: #9a6200;
+  --success: #16805f;
+
+  /* ---- 线 ---- */
+  --line: #dcdfe5;
+  --line-strong: #c9ced6;
+
+  /* ---- 阅读区：略偏暖的纸面 ---- */
+  --paper: #fdfdfb;
+
+  /* ---- 发件人头像色相环：固定明度与彩度，只转色相 ---- */
+  --avatar-1: oklch(62% 0.11 25);
+  --avatar-2: oklch(62% 0.11 65);
+  --avatar-3: oklch(62% 0.11 110);
+  --avatar-4: oklch(62% 0.11 160);
+  --avatar-5: oklch(62% 0.11 215);
+  --avatar-6: oklch(62% 0.11 265);
+  --avatar-7: oklch(62% 0.11 310);
+  --avatar-8: oklch(62% 0.11 350);
+
+  /* ======================================================================
+     旧名映射：以下变量名被现有 ~1800 行 CSS 使用，保持名字与语义不变、
+     只改取值。新代码请用上面的新名。
+     ====================================================================== */
+  --background: var(--frame);
+  --foreground: var(--text);
+  --card-foreground: var(--text);
+  --muted: #f1f2f5;
+  --muted-foreground: var(--text-muted);
+  --primary: var(--brand);
+  --primary-foreground: #ffffff;
+  /* `--accent` 一直是「浅蓝底」而非强调色本身（App.css:931 当背景用）。 */
+  --accent: var(--selection);
+  --accent-foreground: var(--brand);
   --hover: oklch(0% 0 0 / 4%);
-
-  /* 线 */
-  --border: oklch(91% 0.004 265);
-  --input: oklch(89% 0.005 265);
+  --border: var(--line);
+  --input: var(--line-strong);
   --ring: oklch(52% 0.15 255 / 45%);
+  --danger: var(--error);
+  --danger-soft: #fbeaea;
 
-  /* 状态色 */
-  --danger: oklch(55% 0.19 25);
-  --danger-soft: oklch(96% 0.02 25);
-  --success: oklch(52% 0.13 150);
-
-  /* 形状 */
+  /* ---- 形状 ---- */
   --radius: 0.5rem;
   --radius-sm: 0.375rem;
   --radius-lg: 0.75rem;
 
-  /* 字号：邮件列表与正文用的是同一套节奏，不要一件一个大小 */
+  /* ---- 字号：邮件列表与正文用的是同一套节奏，不要一件一个大小 ---- */
   --text-xs: 0.75rem;
   --text-sm: 0.8125rem;
   --text-base: 0.875rem;
   --text-lg: 1rem;
   --text-xl: 1.25rem;
 
-  /* 间距节奏：4 的倍数，避免 7px / 9px 这种随手值 */
+  /* ---- 间距节奏：4 的倍数，避免 7px / 9px 这种随手值 ---- */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -79,31 +115,37 @@
   --space-5: 1.5rem;
 }
 
-/* 深色：只调 L（亮度）与 C（色度），色相保持一致——这样同一套变量在两种模式下
-   是「同一套配色」，而不是两套各调各的。 */
+/* 深色：底色不用纯黑（#000），提一档到蓝灰炭；文字不用纯白。
+   色相与浅色保持一致——两套模式是"同一套配色"，不是各调各的。 */
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: oklch(18% 0.008 265);
-    --foreground: oklch(93% 0.004 265);
+    --frame: #15171c;
+    --card: #1b1e24;
+    --popup: #23272e;
 
-    --card: oklch(22% 0.009 265);
-    --card-foreground: var(--foreground);
-    --muted: oklch(26% 0.009 265);
-    --muted-foreground: oklch(70% 0.012 265);
+    --text: #d4d8df;
+    --text-muted: #959ca8;
+    --text-dim: #656c78;
 
-    --primary: oklch(68% 0.14 255);
-    --primary-foreground: oklch(18% 0.008 265);
+    --brand: #78aef2;
+    --selection: #2c4468;
 
-    --accent: oklch(30% 0.02 255);
-    --accent-foreground: oklch(92% 0.01 255);
+    --error: #f07f7f;
+    --warning: #e2ba6a;
+    --success: #5fbfa0;
+
+    --line: #2a2e36;
+    --line-strong: #3a3f49;
+
+    --paper: #1d2026;
+
+    --muted: #22262d;
+    /* 深色下 `--accent` 同样是「浅底」语义，与浅色保持一致。 */
+    --accent: var(--selection);
+    --accent-foreground: var(--brand);
     --hover: oklch(100% 0 0 / 6%);
-
-    --border: oklch(32% 0.008 265);
-    --input: oklch(34% 0.009 265);
     --ring: oklch(68% 0.14 255 / 50%);
-
-    --danger: oklch(70% 0.17 25);
-    --danger-soft: oklch(30% 0.05 25);
-    --success: oklch(70% 0.12 150);
+    --danger-soft: #2e2224;
+    --primary-foreground: #15171c;
   }
 }

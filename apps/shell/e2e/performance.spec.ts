@@ -78,7 +78,7 @@ test.describe("性能：长列表滚动", () => {
     await expect(page.getByTestId("message-item").first()).toBeVisible();
 
     const gaps = await page.evaluate(async () => {
-      // **滚动条在虚拟列表自己身上**，不在外面的 `.mail-list-pane`。
+      // **滚动条在虚拟列表自己身上**，不在外面的 `.list`。
       // 量错对象的后果是：pane 的 scrollHeight 与 clientHeight 只差几十像素，
       // 几帧就滚到底了，采到的样本数是个位数——数字看着很好但毫无意义。
       // （实测：pane 790/724，list 1344/665。）
@@ -170,7 +170,9 @@ test.describe("性能：切换邮件", () => {
       const started = Date.now();
       const item = items.nth(i);
       await item.scrollIntoViewIfNeeded();
-      const title = (await item.innerText()).split("\n")[0]!.trim();
+      // 取主题要用 `.row-subject`：**不要**读整行 innerText 的第一行——
+      // 主题行右侧还有时间（"季度预算评审安排 10:24"），拿去匹配正文标题会失配。
+      const title = (await item.locator(".row-subject").innerText()).trim();
       await item.click();
       await page
         .getByRole("heading", { level: 2 })

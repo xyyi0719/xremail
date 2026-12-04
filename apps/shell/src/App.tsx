@@ -1,19 +1,18 @@
 import AccountForm from "./components/AccountForm";
 import AccountList from "./components/AccountList";
-import FolderRail from "./components/FolderRail";
+import FolderNav from "./components/FolderNav";
 import AccountSwitcher from "./components/AccountSwitcher";
-import { Settings, Mail } from "lucide-react";
+import { Settings, Mail, RefreshCw } from "lucide-react";
 import ComposePanel from "./components/ComposePanel";
 import MessageList from "./components/MessageList";
 import MessageView from "./components/MessageView";
-import SearchPanel, { type SearchHit } from "./components/SearchPanel";
+import HeaderSearch, { type SearchHit } from "./components/HeaderSearch";
 import VaultSyncPanel from "./components/VaultSyncPanel";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type {
   Account,
-  AppInfo,
   FlagIntentResult,
   FlagTarget,
   Folder,
@@ -28,6 +27,7 @@ import { Skeleton } from "./components/ui/skeleton";
 import { Sheet, SheetTrigger, SheetContent, SheetHeader, SheetTitle, SheetBody } from "./components/ui/sheet";
 import "./tokens.css";
 import "./App.css";
+import "./mail.css";
 
 /**
  * 账户相关的事件名。
@@ -67,7 +67,6 @@ function App() {
   // Ctrl+K 打开抽屉时，`onOpenAutoFocus` 里要把焦点交给**搜索框**而不是默认的第一格。
   const focusSearchOnOpen = useRef(false);
   const [accounts, setAccounts] = useState<Account[] | null>(null);
-  const [info, setInfo] = useState<AppInfo | null>(null);
   const [error, setError] = useState<string | null>(null);
   // 附件（读信侧）的错误单独一条通道，理由见 `handleAttachmentError`。
   const [attachmentError, setAttachmentError] = useState<string | null>(null);
@@ -113,9 +112,6 @@ function App() {
 
   useEffect(() => {
     void refresh();
-    void invoke<AppInfo>("app_info")
-      .then(setInfo)
-      .catch((e) => setError(String(e)));
     // 附件上限在后端（`xremail-core::attachment`），启动时问一次并缓存：
     // 写信面板的校验是同步的，拿不到就交给后端拦。
     void loadAttachmentLimits((cmd) => invoke<unknown>(cmd));
@@ -252,6 +248,31 @@ function App() {
 
   const handleError = useCallback((message: string) => setError(message), []);
 
+  /** 列表工具条上的「刷新」：立刻同步当前账户一次，然后重拉文件夹与邮件。 */
+  const [syncing, setSyncing] = useState(false);
+  const handleSync = useCallback(async () => {
+    if (!accountId) return;
+    setSyncing(true);
+    try {
+      // credential 传 null：后端会自己去系统钥匙串取（见 cmd::sync_account）。
+      const result = await invoke<SyncResult>("sync_account", {
+        accountId,
+        credential: null,
+      });
+      await handleSynced(result);
+    } catch (e) {
+      setError(String(e));
+    } finally {
+      setSyncing(false);
+    }
+  }, [accountId, handleSynced]);
+
+  /** 当前文件夹的名字（工具条上显示，比"邮件"两个字有信息量）。 */
+  const folderName = useMemo(
+    () => folders.find((f) => f.id === folderId)?.name ?? null,
+    [folders, folderId],
+  );
+
   /**
    * 附件的错误单独记一条。
    *
@@ -329,10 +350,12 @@ function App() {
   // 是打字母，不是加星标。判断的是 `event.target`，不是 document.activeElement：
   // 事件从哪发出就从哪拦。
   //
-  // 列表顺序与 MessageList 的展示顺序一致（uid 倒序，新的在上）；
-  // 这里用 useMemo 与它共享同一份排序结果。
+  // 邮件列表的展示顺序：uid 倒序，新的在上。
+  //
+  // **只在这里排一次**，键盘导航与 <MessageList> 共用这一份结果。
+  // （以前两边各排一遍——同样的 O(n log n) 做两次，注释还写着"共享"。）
   // =========================================================================
-  const orderedForKeys = useMemo(
+  const ordered = useMemo(
     () => [...messages].sort((a, b) => b.uid - a.uid),
     [messages],
   );
@@ -381,27 +404,27 @@ function App() {
         return;
       }
 
-      const currentIndex = message === null ? -1 : orderedForKeys.findIndex((m) => m.uid === message.uid);
+      const currentIndex = message === null ? -1 : ordered.findIndex((m) => m.uid === message.uid);
 
       switch (event.key) {
         case "j":
         case "ArrowDown": {
           // 从「未选中」按 j：选中第一封（最新的）。
-          const next = orderedForKeys[currentIndex + 1] ?? orderedForKeys[0];
+          const next = ordered[currentIndex + 1] ?? ordered[0];
           if (next) {
             event.preventDefault();
             setMessage(next);
-            scrollToIndex(orderedForKeys.indexOf(next));
+            scrollToIndex(ordered.indexOf(next));
           }
           return;
         }
         case "k":
         case "ArrowUp": {
-          const prev = currentIndex <= 0 ? null : orderedForKeys[currentIndex - 1];
+          const prev = currentIndex <= 0 ? null : ordered[currentIndex - 1];
           if (prev) {
             event.preventDefault();
             setMessage(prev);
-            scrollToIndex(orderedForKeys.indexOf(prev));
+            scrollToIndex(ordered.indexOf(prev));
           }
           return;
         }
@@ -438,7 +461,7 @@ function App() {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [
-    orderedForKeys,
+    ordered,
     message,
     accountId,
     composeAccountId,
@@ -462,74 +485,75 @@ function App() {
 
   return (
     <main className="app-shell">
-      <header className="app-header">
-        <div>
-          <h1 className="app-title">Xremail</h1>
-          <p className="app-subtitle">本地邮件客户端</p>
+      <header className="topbar">
+        <div className="topbar-brand">
+          <span className="topbar-mark" aria-hidden="true">
+            <Mail size={16} strokeWidth={2.2} />
+          </span>
+          <h1 className="topbar-name">Xremail</h1>
         </div>
-        {/* 账户切换在顶栏：切换账户是高频动作，不该藏在设置抽屉里。
-            多个账户时横向排开，当前账户高亮。 */}
-        {accounts !== null && (
-          <div className="topbar-accounts">
+
+        <HeaderSearch onOpen={handleOpenHit} onError={handleError} />
+
+        <div className="topbar-right">
+          {accounts !== null && (
             <AccountSwitcher
               accounts={accounts}
               selectedId={accountId}
               onSelect={(account) => setAccountId(account.id)}
             />
-          </div>
-        )}
-      {/* 「账户与设置」收进右侧抽屉：设置是低频动作，不该把邮件推走。
-          打开时 Sheet 会挂 Portal 并锁列表滚动；关闭即卸载（UI_DESIGN §5.2）。 */}
-      <Sheet modal={false} open={settingsOpen} onOpenChange={setSettingsOpen}>
-        <SheetTrigger asChild>
-          <button
-            type="button"
-            className="settings-toggle"
-            data-testid="settings-toggle"
-          >
-            <Settings size={16} strokeWidth={1.9} />
-            <span className="settings-label">账户与设置</span>
-          </button>
-        </SheetTrigger>
-        <SheetContent
-          onOpenAutoFocus={(event) => {
-            if (!focusSearchOnOpen.current) {
-              // ⚙ 点开：让 Radix 默认聚焦第一格表单。
-              return;
-            }
-            // **Ctrl+K 进来：焦点必须落在搜索框上**。
-            // 不能用 setTimeout/rAF 去抢——Radix 的默认聚焦会在挂载后
-            // 再移一次焦点，比任何定时器都晚（实测输入落空）。
-            // 正确姿势是拦下它自己的 onOpenAutoFocus，此刻内容已挂载。
-            event.preventDefault();
-            focusSearchOnOpen.current = false;
-            document.querySelector<HTMLInputElement>('input[type="search"]')?.focus();
-          }}
-        >
-          <SheetHeader>
-            <SheetTitle className="text-lg font-semibold">账户与设置</SheetTitle>
-          </SheetHeader>
-          <SheetBody className="flex flex-col gap-6">
-            {/* `accounts` 在首帧是 `null`（还没拉回来）。加载态由下面的
-                「加载中…」负责，这里只在拿到了之后才渲染管理卡。 */}
-            {accounts !== null && (
-              <AccountList
-                accounts={accounts}
-                onSelect={(account) => setAccountId(account.id)}
-                onDelete={handleDelete}
-                onSynced={handleSynced}
-                onError={handleError}
-                onNotice={handleNotice}
-                onChanged={refresh}
-              />
-            )}
-            <AccountForm onCreated={refresh} />
-            <VaultSyncPanel onImported={refresh} />
-            <SearchPanel onOpen={handleOpenHit} onError={handleError} />
-          </SheetBody>
-        </SheetContent>
-      </Sheet>
-
+          )}
+          {/* 「账户与设置」收进右侧抽屉：设置是低频动作，不该把邮件推走。 */}
+          <Sheet modal={false} open={settingsOpen} onOpenChange={setSettingsOpen}>
+            <SheetTrigger asChild>
+              <button
+                type="button"
+                className="topbar-icon-btn"
+                data-testid="settings-toggle"
+                aria-label="账户与设置"
+                title="账户与设置"
+              >
+                <Settings size={18} strokeWidth={1.9} />
+              </button>
+            </SheetTrigger>
+            <SheetContent
+              onOpenAutoFocus={(event) => {
+                if (!focusSearchOnOpen.current) {
+                  // ⚙ 点开：让 Radix 默认聚焦第一格表单。
+                  return;
+                }
+                // **Ctrl+K 进来：焦点必须落在搜索框上**。
+                // 不能用 setTimeout/rAF 去抢——Radix 的默认聚焦会在挂载后
+                // 再移一次焦点，比任何定时器都晚（实测输入落空）。
+                // 正确姿势是拦下它自己的 onOpenAutoFocus，此刻内容已挂载。
+                event.preventDefault();
+                focusSearchOnOpen.current = false;
+                document.querySelector<HTMLInputElement>('input[type="search"]')?.focus();
+              }}
+            >
+              <SheetHeader>
+                <SheetTitle className="text-lg font-semibold">账户与设置</SheetTitle>
+              </SheetHeader>
+              <SheetBody className="flex flex-col gap-6">
+                {/* `accounts` 在首帧是 `null`（还没拉回来）。加载态由下面的
+                    「加载中…」负责，这里只在拿到了之后才渲染管理卡。 */}
+                {accounts !== null && (
+                  <AccountList
+                    accounts={accounts}
+                    onSelect={(account) => setAccountId(account.id)}
+                    onDelete={handleDelete}
+                    onSynced={handleSynced}
+                    onError={handleError}
+                    onNotice={handleNotice}
+                    onChanged={refresh}
+                  />
+                )}
+                <AccountForm onCreated={refresh} />
+                <VaultSyncPanel onImported={refresh} />
+              </SheetBody>
+            </SheetContent>
+          </Sheet>
+        </div>
       </header>
 
       {error && (
@@ -562,52 +586,58 @@ function App() {
         </div>
       )}
 
-      {/* 骨架屏：占位与真实三栏**同形状**，数据到位后布局不跳。
-          比「加载中…」三个字好——那会让首屏从一行字突变成整页。 */}
+      {/* 骨架屏：占位与真实三栏**同形状**，数据到位后布局不跳。 */}
       {accounts === null ? (
-        <div className="mail-layout" aria-label="加载中">
-          <aside className="mail-sidebar">
-            <Skeleton className="h-9 w-full" />
-            <Skeleton className="h-8 w-3/4" />
-            <Skeleton className="h-24 w-full" />
+        <div className="workspace" aria-label="加载中">
+          <aside className="sidebar">
+            <Skeleton className="h-10 w-full rounded-full" />
+            <Skeleton className="h-7 w-3/4" />
+            <Skeleton className="h-7 w-2/3" />
+            <Skeleton className="h-7 w-3/4" />
           </aside>
-          <section className="mail-list-pane">
-            <Skeleton className="mb-3 h-6 w-24" />
-            <Skeleton className="mb-2 h-12 w-full" />
-            <Skeleton className="mb-2 h-12 w-full" />
-            <Skeleton className="h-12 w-full" />
+          <section className="list">
+            <Skeleton className="h-9 w-full" />
+            <Skeleton className="h-11 w-full" />
+            <Skeleton className="h-11 w-full" />
+            <Skeleton className="h-11 w-full" />
           </section>
-          <section className="mail-reading-pane">
-            <Skeleton className="mb-3 h-7 w-1/2" />
-            <Skeleton className="h-20 w-full" />
+          <section className="reader-pane">
+            <Skeleton className="h-9 w-full" />
+            <Skeleton className="m-6 h-8 w-2/3" />
+            <Skeleton className="m-6 h-24 w-5/6" />
           </section>
         </div>
       ) : (
         <>
-          {/* `data-mobile-view` 让 CSS 在窄屏做「列表 ↔ 详情」整页切换：
-              选中邮件时只显示正文，否则只显示列表。参考 Gmail 移动端——
-              手机上三栏并排是没法用的（每栏只剩一百多像素）。 */}
-          <div
-            className="mail-layout"
-            data-testid="mail-layout"
-            data-mobile-view={message !== null ? "detail" : "list"}
-          >
-            {/* 左栏：账户 + 文件夹 + 写信入口。窄、不怎么变，不随滚动重排。 */}
-            <aside className="mail-sidebar">
-              <FolderRail
-                folders={folders}
-                selectedId={folderId}
-                onSelect={(folder) => setFolderId(folder.id)}
-                onCompose={() => accountId && setComposeAccountId(accountId)}
-                composeDisabled={!accountId}
-              />
-            </aside>
+          <div className="workspace" data-testid="mail-layout">
+            <FolderNav
+              folders={folders}
+              selectedId={folderId}
+              onSelect={(folder) => setFolderId(folder.id)}
+              onCompose={() => accountId && setComposeAccountId(accountId)}
+              composeDisabled={!accountId}
+            />
 
-            {/* 中栏：邮件列表。只渲染摘要，点开正文不重建这一列。 */}
-            <section className="mail-list-pane" aria-label="邮件列表">
+            <section className="list" aria-label="邮件列表">
+              <div className="list-toolbar">
+                <span className="list-count">
+                  {folderName ?? "邮件"}
+                  {messages.length > 0 && <span className="list-count-num">{messages.length}</span>}
+                </span>
+                <button
+                  type="button"
+                  className="tool-btn"
+                  aria-label="刷新"
+                  title="刷新"
+                  onClick={() => void handleSync()}
+                  disabled={!accountId || syncing}
+                >
+                  <RefreshCw size={16} strokeWidth={1.9} className={syncing ? "spin" : undefined} />
+                </button>
+              </div>
               {accountId && folderId && (
                 <MessageList
-                  messages={messages}
+                  ordered={ordered}
                   selectedUid={message?.uid ?? null}
                   onSelect={setMessage}
                   onToggleStar={handleToggleStar}
@@ -615,17 +645,7 @@ function App() {
               )}
             </section>
 
-            {/* 右栏：正文。 */}
-            <section className="mail-reading-pane" aria-label="邮件正文">
-              {/* 移动端专用：返回列表。桌面端由 CSS 隐藏（三栏并排时不需要）。 */}
-              <button
-                type="button"
-                className="mobile-back"
-                onClick={() => setMessage(null)}
-                aria-label="返回列表"
-              >
-                ← 返回
-              </button>
+            <section className="reader-pane" aria-label="邮件正文">
               {accountId && folderId && message ? (
                 <MessageView
                   accountId={accountId}
@@ -636,12 +656,11 @@ function App() {
                   onAttachmentError={handleAttachmentError}
                 />
               ) : (
-                // 空态占位：不选邮件时右侧不是一片空白（taste 的 empty-area）。
-                <div className="reading-empty" data-testid="reading-empty">
-                  <Mail size={40} strokeWidth={1.2} aria-hidden="true" />
-                  <p className="reading-empty-title">选择一封邮件</p>
-                  <p className="reading-empty-hint">
-                    从左侧列表选一封查看正文。按 <kbd>⌘K</kbd> 搜索，<kbd>c</kbd> 写邮件。
+                <div className="reader-empty" data-testid="reading-empty">
+                  <Mail size={44} strokeWidth={1.1} aria-hidden="true" />
+                  <p className="reader-empty-title">选择一封邮件</p>
+                  <p className="reader-empty-hint">
+                    从列表里选一封查看正文。按 <kbd>⌘K</kbd> 搜索，<kbd>c</kbd> 写邮件。
                   </p>
                 </div>
               )}
@@ -654,15 +673,6 @@ function App() {
               accountEmail={composeAccount.email}
               onClose={() => setComposeAccountId(null)}
             />
-          )}
-          {info && (
-            // 状态栏：版本与平台是「需要时才看」的信息，放底部而不是顶栏。
-            // 数据目录挂在 title 上——排查时悬停可见，正常使用不占视线。
-            <footer className="app-statusbar" title={info.dataDir ?? undefined}>
-              <span>{info.name} {info.version}</span>
-              <span className="app-statusbar-sep">·</span>
-              <span>{info.platform}</span>
-            </footer>
           )}
         </>
       )}

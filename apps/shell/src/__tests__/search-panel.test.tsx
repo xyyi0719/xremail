@@ -1,17 +1,17 @@
 /**
- * 本地全文搜索面板。
+ * 顶栏搜索。
  *
  * 这一组固化的行为：
  *
- * - 搜索只发一条 `search_messages` 命令，参数对不对；
+ * - 输入停顿后只发一条 `search_messages`，参数对不对；
  * - 空查询不搜（不跟数据库较劲）；
  * - 命中片段里的 `**` 会被高亮；
  * - 点开一条命中 → 切到对应账户与文件夹，并打开那封邮件；
  * - 后端报错时界面会说出来，不装作「没找到」。
  */
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import SearchPanel, { type SearchHit } from "../components/SearchPanel";
+import HeaderSearch, { type SearchHit } from "../components/HeaderSearch";
 import { createBackend } from "../test/backend";
 import { makeAccount, makeFolder, makeMessage } from "../test/fixtures";
 import { ACCOUNT_EMAIL, renderApp, settle } from "../test/harness";
@@ -41,29 +41,40 @@ function hit(overrides: Partial<SearchHit> = {}): SearchHit {
   };
 }
 
-describe("搜索面板", () => {
+/**
+ * 敲完字后等防抖（350ms）过去、下拉出现。
+ *
+ * 顶栏搜索**没有提交按钮**：输入停顿就搜，这是 Gmail 的做法。
+ */
+async function typeAndSearch(user: ReturnType<typeof userEvent.setup>, text: string) {
+  await user.type(screen.getByRole("searchbox"), text);
+  await waitFor(
+    () => expect(screen.getByTestId("search-dropdown")).toBeInTheDocument(),
+    { timeout: 2500 },
+  );
+}
+
+describe("顶栏搜索", () => {
   it("提交搜索会把查询词传给后端", async () => {
     const backend = createBackend({ searchHits: [hit()] });
     setInvokeImpl(backend.impl);
     const user = userEvent.setup();
-    render(
-      <SearchPanel onOpen={() => {}} onError={() => {}} />,
-    );
+    render(<HeaderSearch onOpen={() => {}} onError={() => {}} />);
 
-    await user.type(screen.getByRole("searchbox"), "进度");
-    await user.click(screen.getByRole("button", { name: "搜索" }));
-    await settle();
+    await typeAndSearch(user, "进度");
 
-    const call = backend.lastCallTo("search_messages");
-    expect(call?.args).toMatchObject({ query: "进度" });
+    const calls = backend.callsTo("search_messages");
+    expect(calls).toHaveLength(1);
+    expect(calls[0]!.args).toMatchObject({ query: "进度" });
   });
 
   it("空查询不搜", async () => {
     const backend = createBackend({ searchHits: [hit()] });
+    setInvokeImpl(backend.impl);
     const user = userEvent.setup();
-    render(<SearchPanel onOpen={() => {}} onError={() => {}} />);
+    render(<HeaderSearch onOpen={() => {}} onError={() => {}} />);
 
-    await user.click(screen.getByRole("button", { name: "搜索" }));
+    await user.type(screen.getByRole("searchbox"), "  ");
     await settle();
 
     expect(backend.callsTo("search_messages")).toHaveLength(0);
@@ -73,13 +84,11 @@ describe("搜索面板", () => {
     const backend = createBackend({ searchHits: [hit()] });
     setInvokeImpl(backend.impl);
     const user = userEvent.setup();
-    render(<SearchPanel onOpen={() => {}} onError={() => {}} />);
+    render(<HeaderSearch onOpen={() => {}} onError={() => {}} />);
 
-    await user.type(screen.getByRole("searchbox"), "进度");
-    await user.click(screen.getByRole("button", { name: "搜索" }));
-    await settle();
+    await typeAndSearch(user, "进度");
 
-    const mark = screen.getByText("进度");
+    const mark = screen.getByText("进度", { selector: "mark" });
     expect(mark.tagName).toBe("MARK");
   });
 
@@ -87,11 +96,9 @@ describe("搜索面板", () => {
     const backend = createBackend({ searchHits: [] });
     setInvokeImpl(backend.impl);
     const user = userEvent.setup();
-    render(<SearchPanel onOpen={() => {}} onError={() => {}} />);
+    render(<HeaderSearch onOpen={() => {}} onError={() => {}} />);
 
-    await user.type(screen.getByRole("searchbox"), "不存在的词");
-    await user.click(screen.getByRole("button", { name: "搜索" }));
-    await settle();
+    await typeAndSearch(user, "不存在的词");
 
     expect(screen.getByText(/没找到/)).toBeInTheDocument();
   });
@@ -101,18 +108,11 @@ describe("搜索面板", () => {
     setInvokeImpl(backend.impl);
     const opened: SearchHit[] = [];
     const user = userEvent.setup();
-    render(
-      <SearchPanel
-        onOpen={(item) => opened.push(item)}
-        onError={() => {}}
-      />,
-    );
+    render(<HeaderSearch onOpen={(item) => opened.push(item)} onError={() => {}} />);
 
-    await user.type(screen.getByRole("searchbox"), "进度");
-    await user.click(screen.getByRole("button", { name: "搜索" }));
-    await settle();
-
+    await typeAndSearch(user, "进度");
     await user.click(screen.getByTestId("search-result"));
+
     expect(opened).toHaveLength(1);
     expect(opened[0].uid).toBe(101);
   });
@@ -139,10 +139,7 @@ describe("搜索面板", () => {
 
     const { user } = await renderApp(backend);
 
-    await user.type(screen.getByRole("searchbox"), "进度");
-    await user.click(screen.getByRole("button", { name: "搜索" }));
-    await settle();
-
+    await typeAndSearch(user, "进度");
     await user.click(screen.getByTestId("search-result"));
     await settle();
 
@@ -151,8 +148,6 @@ describe("搜索面板", () => {
       folderId: "f2",
     });
     // 那封邮件被打开了（正文视图的标题）。
-    expect(
-      screen.getByRole("heading", { name: "项目进度" }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "项目进度" })).toBeInTheDocument();
   });
 });

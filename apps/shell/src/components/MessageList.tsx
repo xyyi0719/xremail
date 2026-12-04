@@ -1,10 +1,16 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
+import { Paperclip, Star } from "lucide-react";
+import { formatRowTime, pickTime } from "../time";
 import VirtualList from "./VirtualList";
 import type { Message } from "../types";
 import { isStarred, isUnread } from "../types";
 
 interface Props {
-  messages: Message[];
+  /**
+   * **已经排好序**的邮件（新的在上）。排序由调用方负责——
+   * 键盘导航和列表渲染要看到同一份顺序，排序放在一处做一次即可。
+   */
+  ordered: Message[];
   selectedUid: number | null;
   onSelect: (message: Message) => void;
   /**
@@ -16,37 +22,24 @@ interface Props {
   onToggleStar: (message: Message) => void | Promise<void>;
 }
 
-/** 邮件列表。 */
-function MessageList({
-  messages,
-  selectedUid,
-  onSelect,
-  onToggleStar,
-}: Props) {
+/**
+ * 邮件列表（Gmail 式单行）。
+ *
+ * 一行四段：**发件人 | 主题 — 摘要 | 附件 | 时间**，外加行首星标。
+ *
+ * 为什么是单行而不是两行卡片：分拣邮件时视线是**横向扫**的——
+ * 发件人、主题、时间在同一行才能一眼比完。卡片式把每封邮件撑成两块，
+ * 一屏少看一半，也更难横向对比。
+ */
+function MessageList({ ordered, selectedUid, onSelect, onToggleStar }: Props) {
   // 正在提交星标意图的那封邮件（uid）；同一时刻只允许一个。
   const [pendingUid, setPendingUid] = useState<number | null>(null);
 
-  // 新的在上。
-  //
-  // **必须 memo**：`[...messages].sort()` 每次渲染都重新排一遍。500 封邮件时
-  // 每次列表重渲染（比如点星标、切选中的行）都要做一遍 O(n log n) 的比较，
-  // 而且会产生一个新数组——子组件的 props 每次都变，跟着一起重渲染。
-  // `messages` 的引用只在真的拉过一轮邮件之后才变，所以这个 memo 命中率很高。
-  //
-  // **位置**：必须在下面那个 `length === 0` 的提前返回**之前**——
-  // 放在后面会让「空列表 → 有邮件」的那一次渲染多一个 hook，
-  // React 会报 “Rendered more hooks than during the previous render”（实测 23 条红）。
-  const ordered = useMemo(
-    () => [...messages].sort((a, b) => b.uid - a.uid),
-    [messages],
-  );
-
-  if (messages.length === 0) {
+  if (ordered.length === 0) {
     return (
-      <section className="panel">
-        <h2 className="panel-title">邮件</h2>
-        <p className="panel-empty">这个文件夹里没有邮件。</p>
-      </section>
+      <div className="list-empty">
+        <p className="list-empty-title">这个文件夹里没有邮件</p>
+      </div>
     );
   }
 
@@ -61,40 +54,36 @@ function MessageList({
 
   const renderRow = (message: Message) => {
     const starred = isStarred(message);
+    const unread = isUnread(message);
+    const rowTime = formatRowTime(pickTime(message.dateSent, message.internalDate));
     return (
-      <div className="message-row">
+      <div className="message-row" data-unread={unread ? "true" : undefined}>
         <button
           type="button"
           className={
-            message.uid === selectedUid
-              ? "message-item message-item-active"
-              : "message-item"
+            message.uid === selectedUid ? "message-item message-item-active" : "message-item"
           }
           onClick={() => onSelect(message)}
           data-testid="message-item"
         >
-          <span
-            className={
-              isUnread(message)
-                ? "message-subject message-unread"
-                : "message-subject"
-            }
-          >
-            {message.subject || "（无主题）"}
+          <span className="row-from">{message.from[0] || "（未知发件人）"}</span>
+          <span className="row-main">
+            <span className={unread ? "row-subject row-unread" : "row-subject"}>
+              {message.subject || "（无主题）"}
+            </span>
+            {message.snippet && (
+              <span className="row-snippet">{" — " + message.snippet}</span>
+            )}
           </span>
-          <span className="message-detail">
-            {message.from[0] || "（未知发件人）"}
-            {message.hasAttachment && " · 附件"}
-          </span>
+          {message.hasAttachment && (
+            <Paperclip size={13} strokeWidth={2} className="row-clip" aria-label="有附件" />
+          )}
+          <span className="row-date">{rowTime}</span>
         </button>
-        {/* 星标按钮放在行尾而不是行首：行首是「选哪封」的地方，
-            星标是「对这一封做什么」，分开更不容易误点。 */}
         <button
           type="button"
           className={
-            starred
-              ? "message-star-toggle message-star-toggle-on"
-              : "message-star-toggle"
+            starred ? "row-star row-star-on" : "row-star"
           }
           onClick={() => void toggleStar(message)}
           disabled={pendingUid === message.uid}
@@ -102,22 +91,16 @@ function MessageList({
           aria-label={starred ? "取消星标" : "加星标"}
           title={starred ? "取消星标" : "加星标"}
         >
-          {starred ? (
-            <span className="message-star">★</span>
-          ) : (
-            <span aria-hidden="true">☆</span>
-          )}
+          <Star size={15} strokeWidth={1.9} aria-hidden="true" fill={starred ? "currentColor" : "none"} />
         </button>
       </div>
     );
   };
 
   return (
-    <section className="panel message-panel">
-      <h2 className="panel-title">邮件（{ordered.length}）</h2>
-      {/* **虚拟列表**：只渲染视口里那十几行。
-          全渲染时 500 封是 3148 个 DOM 节点、首次打开 262ms（2026-11-10 实测），
-          数量再涨就线性恶化；虚拟化之后渲染行数与邮件总数无关。
+    <div className="list-body">
+      {/* **虚拟列表**：只渲染视口里那十几行。全渲染时 500 封是 3148 个 DOM 节点、
+          首次打开 262ms（2026-11-10 实测）；虚拟化后渲染行数与总数无关。
           代价见 `VirtualList` 的注释：行高必须是常数。 */}
       <VirtualList
         items={ordered}
@@ -125,7 +108,7 @@ function MessageList({
         className="message-list"
         testId="message-list"
       />
-    </section>
+    </div>
   );
 }
 
