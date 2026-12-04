@@ -29,6 +29,13 @@ const OVERSCAN = 6;
 
 export interface VirtualListProps<T> {
   items: T[];
+  /**
+   * 行高（px）。**必须是常数**——滚动位置是按它算出来的。
+   *
+   * 桌面是 44（单行发丝线列表）；移动端是卡片（发件人/主题/摘要三行），
+   * 高度不同，所以由调用方按视口传进来。
+   */
+  rowHeight?: number;
   /** 每一项的渲染。`index` 是它在 `items` 里的下标。 */
   renderItem: (item: T, index: number) => React.ReactNode;
   /** 滚动容器的 class（由调用方决定，用来对齐三栏的样式）。 */
@@ -50,6 +57,7 @@ export default function VirtualList<T>({
   renderItem,
   className,
   testId,
+  rowHeight = ROW_HEIGHT,
 }: VirtualListProps<T>) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [scrollTop, setScrollTop] = useState(0);
@@ -75,7 +83,7 @@ export default function VirtualList<T>({
   }, [measure]);
 
   const total = items.length;
-  const start = Math.max(0, Math.floor(scrollTop / ROW_HEIGHT) - OVERSCAN);
+  const start = Math.max(0, Math.floor(scrollTop / rowHeight) - OVERSCAN);
   // **`viewportHeight` 为 0 时兜底渲染一个屏的量**。
   //
   // jsdom（单元测试环境）没有真实布局，`clientHeight` 恒为 0。没有这个兜底，
@@ -83,8 +91,8 @@ export default function VirtualList<T>({
   // 而那跟产品行为无关，纯粹是测试环境量不到高度。
   //
   // 兜底值取 30 行：比一个真实屏幕略多，测试里能一次看到足够多的项。
-  const effectiveHeight = viewportHeight > 0 ? viewportHeight : ROW_HEIGHT * 30;
-  const visibleRows = Math.ceil(effectiveHeight / ROW_HEIGHT) + OVERSCAN * 2;
+  const effectiveHeight = viewportHeight > 0 ? viewportHeight : rowHeight * 30;
+  const visibleRows = Math.ceil(effectiveHeight / rowHeight) + OVERSCAN * 2;
   const end = Math.min(total, start + visibleRows);
 
   return (
@@ -96,7 +104,7 @@ export default function VirtualList<T>({
       onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}
       style={{ overflowY: "auto", position: "relative" }}
     >
-      <div style={{ height: total * ROW_HEIGHT }}>
+      <div style={{ height: total * rowHeight }}>
         {items.slice(start, end).map((item, offset) => {
           const index = start + offset;
           return (
@@ -107,8 +115,8 @@ export default function VirtualList<T>({
                 top: 0,
                 left: 0,
                 right: 0,
-                height: ROW_HEIGHT,
-                transform: `translateY(${index * ROW_HEIGHT}px)`,
+                height: rowHeight,
+                transform: `translateY(${index * rowHeight}px)`,
                 // 行内容不参与外层布局计算，避免连带的回流。
                 contain: "layout paint",
               }}

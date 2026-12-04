@@ -1,6 +1,8 @@
 import AccountForm from "./components/AccountForm";
 import AccountList from "./components/AccountList";
 import FolderNav from "./components/FolderNav";
+import MobileTabBar from "./components/MobileTabBar";
+import { useNarrow } from "./useNarrow";
 import AccountSwitcher from "./components/AccountSwitcher";
 import { Settings, Mail, RefreshCw } from "lucide-react";
 import ComposePanel from "./components/ComposePanel";
@@ -66,6 +68,7 @@ function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   // Ctrl+K 打开抽屉时，`onOpenAutoFocus` 里要把焦点交给**搜索框**而不是默认的第一格。
   const focusSearchOnOpen = useRef(false);
+  const narrow = useNarrow();
   const [accounts, setAccounts] = useState<Account[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   // 附件（读信侧）的错误单独一条通道，理由见 `handleAttachmentError`。
@@ -109,6 +112,16 @@ function App() {
       setError(String(e));
     }
   }, []);
+
+  // 账户列表到位后**自动选中第一个**。
+  //
+  // 打开应用就该看到邮件，而不是一个空壳要你先点一下账户。移动端尤其必要：
+  // 窄屏顶栏放不下账户切换器（会横向溢出），那里只能靠设置抽屉切换账户。
+  useEffect(() => {
+    if (accounts !== null && accounts.length > 0 && accountId === null) {
+      setAccountId(accounts[0]!.id);
+    }
+  }, [accounts, accountId]);
 
   useEffect(() => {
     void refresh();
@@ -609,14 +622,22 @@ function App() {
         </div>
       ) : (
         <>
-          <div className="workspace" data-testid="mail-layout">
-            <FolderNav
-              folders={folders}
-              selectedId={folderId}
-              onSelect={(folder) => setFolderId(folder.id)}
-              onCompose={() => accountId && setComposeAccountId(accountId)}
-              composeDisabled={!accountId}
-            />
+          {/* `data-mobile-view`：窄屏下「列表 ↔ 正文」整页切换（Gmail 手机端）。
+              桌面三栏并排时这个属性不起作用。 */}
+          <div
+            className="workspace"
+            data-testid="mail-layout"
+            data-mobile-view={message !== null ? "detail" : "list"}
+          >
+            {!narrow && (
+              <FolderNav
+                folders={folders}
+                selectedId={folderId}
+                onSelect={(folder) => setFolderId(folder.id)}
+                onCompose={() => accountId && setComposeAccountId(accountId)}
+                composeDisabled={!accountId}
+              />
+            )}
 
             <section className="list" aria-label="邮件列表">
               <div className="list-toolbar">
@@ -654,6 +675,7 @@ function App() {
                   onToggleSeen={handleToggleSeen}
                   onError={handleError}
                   onAttachmentError={handleAttachmentError}
+                  onBack={() => setMessage(null)}
                 />
               ) : (
                 <div className="reader-empty" data-testid="reading-empty">
@@ -666,6 +688,17 @@ function App() {
               )}
             </section>
           </div>
+
+          {/* 只在窄屏渲染：桌面端 DOM 里不该有第二套「写邮件」按钮。 */}
+          {narrow && (
+            <MobileTabBar
+              folders={folders}
+              selectedId={folderId}
+              onSelect={(folder) => setFolderId(folder.id)}
+              onCompose={() => accountId && setComposeAccountId(accountId)}
+              composeDisabled={!accountId}
+            />
+          )}
 
           {composeAccountId && composeAccount && (
             <ComposePanel

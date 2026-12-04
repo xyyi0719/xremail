@@ -252,8 +252,8 @@
 
 /* 未读：行首蓝点 */
 .message-row[data-unread]::before {
-  content: ""; position: absolute; left: 5px; top: 50%;
-  width: 6px; height: 6px; margin-top: -3px; border-radius: 50%;
+  content: ""; position: absolute; left: 7px; top: 22px;
+  width: 6px; height: 6px; border-radius: 50%;
   background: var(--m-unread-dot);
 }
 
@@ -386,61 +386,186 @@
 .app-notice-error { background: color-mix(in srgb, var(--m-danger) 8%, transparent); }
 .app-notice-close { margin-left: auto; border: 0; background: transparent; color: inherit; cursor: pointer; font-size: 16px; }
 
-/* ---- 窄屏：列表 ↔ 正文整页切换（保持原行为）---- */
-@media (max-width: 760px) {
-  .workspace { grid-template-columns: 1fr; }
-  .sidebar { display: none; }
-  .list { border: 0; border-radius: 0; }
-  .reader-pane { border-left: 0; }
-  .reader-inner { padding: 16px 16px 40px; }
-  .topbar-brand { width: auto; }
-  .topbar-name { display: none; }
-}
-
 /* ===========================================================================
-   表单输入（设置抽屉 + 写信面板）
+   移动端（≤ 760px）：Gmail 手机端的布局
    ===========================================================================
 
-   之前输入框用 `var(--background)`，而 Winc 式分层把 `--background` 改成了
-   灰底（frame）——于是所有输入框都变成灰块，看起来像「禁用态」。
-   这里统一：白底 + 发丝线，聚焦时蓝色描边，与 Gmail 的表单一致。
-*/
-.field input,
-.field select,
-.field textarea,
-.compose-panel input,
-.compose-panel textarea,
-.compose-panel select,
-.sync-input {
-  background: var(--m-list-bg);
-  color: var(--m-text);
-  border: 1px solid var(--m-hairline);
-  border-radius: 8px;
-  transition: border-color 0.12s, box-shadow 0.12s;
-}
-.field input:hover,
-.field select:hover,
-.compose-panel input:hover,
-.compose-panel textarea:hover,
-.sync-input:hover {
-  border-color: var(--m-text-3);
-}
-.field input:focus-visible,
-.field select:focus-visible,
-.field textarea:focus-visible,
-.compose-panel input:focus-visible,
-.compose-panel textarea:focus-visible,
-.sync-input:focus-visible {
-  outline: none;
-  border-color: var(--m-accent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--m-accent) 18%, transparent);
-}
-.field input::placeholder,
-.compose-panel input::placeholder,
-.compose-panel textarea::placeholder,
-.sync-input::placeholder {
-  color: var(--m-text-3);
-}
+   与桌面三处根本不同：
 
-/* 写信面板：收件人/主题这类字段用「下划线式」更接近 Gmail 的观感 */
-.compose-panel .field > span { color: var(--m-text-2); font-size: 12.5px; }
+   1. **列表 ↔ 正文整页切换**，不是并排——手机上并排每栏只剩一百多像素。
+   2. **文件夹在底部标签栏**（拇指可达），左侧栏在窄屏不存在。
+   3. **列表是灰底上的白色圆角卡片**（Gmail 2026 的做法），而不是桌面那种
+      发丝线单行：手指点按需要更大的目标，卡片也更容易分辨"一封"与"下一封"。
+
+   写邮件是右下角悬浮按钮；正文页顶部有返回箭头。
+*/
+
+/* 桌面端隐藏移动端专属件 */
+.tabbar, .fab, .reader-back { display: none; }
+
+@media (max-width: 760px) {
+  /* ---- 骨架：顶栏 / 内容 / 底部标签栏 ---- */
+  .app-shell {
+    grid-template-rows: 52px minmax(0, 1fr);
+    height: 100dvh;
+  }
+
+  /* ---- 顶栏：搜索占满，logo 只留图标，账户切换器让位 ---- */
+  .topbar { gap: 8px; padding: 0 8px; }
+  .topbar-brand { width: auto; }
+  .topbar-mark { width: 34px; height: 34px; border-radius: 10px; }
+  .topbar-name { display: none; }
+  .topbar-right .account-switcher { display: none; }
+  .topbar-search { max-width: none; }
+  .topbar-search-form { height: 44px; border-radius: 22px; }
+  .topbar-search-form input { height: 44px; }
+  /* 触控目标 ≥44px（桌面是 36px，鼠标不需要那么大）。 */
+  .topbar-icon-btn { width: 44px; height: 44px; }
+
+  /* ---- 工作区：单列，按 data-mobile-view 二选一 ---- */
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+    padding-bottom: 64px; /* 给底部标签栏留位置 */
+  }
+  .sidebar { display: none; }
+  .workspace[data-mobile-view="list"] .reader-pane { display: none; }
+  .workspace[data-mobile-view="detail"] .list { display: none; }
+
+  /* ---- 列表：灰底 + 白色圆角卡片 ---- */
+  .list {
+    background: var(--m-sidebar-bg);
+    border-radius: 0;
+    box-shadow: none;
+    border: 0;
+  }
+  .list-toolbar {
+    background: var(--m-sidebar-bg);
+    border-bottom: 0;
+    height: 40px;
+  }
+  .list-body { padding: 0 8px 8px; }
+
+  .message-row {
+    /* 高度必须等于 MessageList 的 MOBILE_ROW_HEIGHT（82）——
+       虚拟列表按行高定位，行高与实际高度不一致会裁切或留缝。 */
+    height: 82px;
+    margin-bottom: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 14px;
+    background: var(--m-list-bg);
+    box-shadow: 0 1px 2px rgb(60 64 67 / 10%);
+  }
+  /* 卡片之间留缝：虚拟列表把每行绝对定位在 rowHeight 的格子里，
+     所以缝要放在行内（margin 会把下一行往上拉）。 */
+  .message-row { margin: 0 0 6px; }
+  .message-row:hover { background: var(--m-list-bg); }
+  .message-row:has(.message-item-active) { background: var(--m-list-bg); }
+
+  /* 卡片内容改成三行：发件人+时间 / 主题 / 摘要 */
+  .message-item {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 2px;
+    padding: 12px 14px 12px 18px; /* 左侧多留 4px 给未读圆点 */
+    height: 100%;
+  }
+  .message-item-active { background: transparent; }
+
+  .row-from {
+    flex: none; max-width: none;
+    display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+    font-size: 14px;
+  }
+  .row-from::after { content: none; }
+  .row-date {
+    min-width: 0; font-size: 12px; color: var(--m-text-3);
+    order: 2;
+  }
+  .row-main {
+    display: flex; flex-direction: column; gap: 1px;
+    white-space: normal;
+  }
+  .row-subject {
+    display: block; max-width: none;
+    font-size: 14px; line-height: 1.35;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .row-snippet {
+    font-size: 13px; line-height: 1.35; color: var(--m-text-2);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  /* 卡片里发件人和时间同一行：把时间从 row-main 后面挪到发件人行 */
+  .message-item { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "from date" "main main"; column-gap: 8px; row-gap: 2px; }
+  .row-from { grid-area: from; }
+  .row-date { grid-area: date; }
+  .row-main { grid-area: main; }
+  .row-clip { display: none; }
+
+  /* 卡片上不显示星标按钮：它会压住摘要第三行。
+     星标在正文页与桌面列表里操作。 */
+  .row-star { display: none; }
+
+  /* ---- 阅读区：整页 ---- */
+  .reader-pane { border-left: 0; }
+  .reader-toolbar { height: 48px; padding: 0 6px; }
+  .reader-back { display: grid; }
+  .tool-btn { width: 44px; height: 44px; } /* 触控目标 */
+  .reader-inner { padding: 18px 16px 32px; max-width: none; }
+  .reader-subject { font-size: 20px; }
+
+  /* 发件人块在窄屏换行：日期与「标记为未读」挤在一行会互相压住。 */
+  .reader-sender { flex-wrap: wrap; }
+  .reader-who { flex: 1 1 0; min-width: 0; }
+  .reader-date { white-space: nowrap; }
+  .reader-flag { flex: 1 1 100%; order: 3; height: 44px; padding: 0 14px; margin-top: 8px; }
+  .message-body { font-size: 15px; line-height: 1.7; }
+
+  /* ---- 底部标签栏 ---- */
+  .tabbar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+    display: flex;
+    height: 60px;
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--m-list-bg);
+    border-top: 1px solid var(--m-hairline);
+  }
+  .tabbar-item {
+    flex: 1 1 0; min-width: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    border: 0; background: transparent;
+    color: var(--m-text-2);
+    font: inherit; cursor: pointer;
+  }
+  .tabbar-item-active { color: var(--m-accent); }
+  .tabbar-label {
+    font-size: 11px; line-height: 1;
+    max-width: 100%; padding: 0 4px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+
+  /* ---- 写邮件悬浮按钮 ---- */
+  .fab {
+    position: fixed; right: 16px; bottom: 76px; z-index: 31;
+    display: grid; place-items: center;
+    width: 56px; height: 56px;
+    border: 0; border-radius: 18px;
+    background: var(--m-btn-bg); color: var(--m-btn-text);
+    box-shadow: 0 4px 12px rgb(60 64 67 / 35%);
+    cursor: pointer;
+  }
+  .fab:disabled { opacity: 0.45; }
+  /* 读信时收起底部标签栏与悬浮按钮：正文页是「另一屏」，
+     标签栏留着只会挤掉正文高度（Gmail 读信时也是收起的）。 */
+  .workspace[data-mobile-view="detail"] ~ .tabbar,
+  .workspace[data-mobile-view="detail"] ~ .fab { display: none; }
+  .workspace[data-mobile-view="detail"] { padding-bottom: 0; }
+
+  /* 写信面板：窄屏全屏 */
+  .compose-panel {
+    inset: 0; right: 0; bottom: 0;
+    width: 100%; max-height: 100dvh;
+    border-radius: 0;
+  }
+}

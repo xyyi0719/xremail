@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Paperclip, Star } from "lucide-react";
 import { formatRowTime, pickTime } from "../time";
-import VirtualList from "./VirtualList";
+import VirtualList, { ROW_HEIGHT } from "./VirtualList";
+import { useNarrow } from "../useNarrow";
 import type { Message } from "../types";
 import { isStarred, isUnread } from "../types";
 
@@ -22,8 +23,11 @@ interface Props {
   onToggleStar: (message: Message) => void | Promise<void>;
 }
 
+/** 移动端卡片行高：三行文字 + 上下内边距。必须与 `mail.css` 的卡片高度一致。 */
+const MOBILE_ROW_HEIGHT = 82;
+
 /**
- * 邮件列表（Gmail 式单行）。
+ * 邮件列表（Gmail 式单行；移动端是三行卡片）。
  *
  * 一行四段：**发件人 | 主题 — 摘要 | 附件 | 时间**，外加行首星标。
  *
@@ -34,6 +38,9 @@ interface Props {
 function MessageList({ ordered, selectedUid, onSelect, onToggleStar }: Props) {
   // 正在提交星标意图的那封邮件（uid）；同一时刻只允许一个。
   const [pendingUid, setPendingUid] = useState<number | null>(null);
+  // 移动端是三行卡片（发件人/主题/摘要），行高与桌面单行不同；
+  // 虚拟列表的滚动位置按行高算，所以必须传进去。
+  const narrow = useNarrow();
 
   if (ordered.length === 0) {
     return (
@@ -107,6 +114,7 @@ function MessageList({ ordered, selectedUid, onSelect, onToggleStar }: Props) {
         renderItem={renderRow}
         className="message-list"
         testId="message-list"
+        rowHeight={narrow ? MOBILE_ROW_HEIGHT : ROW_HEIGHT}
       />
     </div>
   );

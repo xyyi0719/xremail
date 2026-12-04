@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import AttachmentPanel from "./AttachmentPanel";
-import { Archive, Trash2 } from "lucide-react";
+import { Archive, Trash2, ArrowLeft } from "lucide-react";
 import { formatRowTime, pickTime } from "../time";
 import type { Message, MessageBody } from "../types";
 import { isUnread } from "../types";
@@ -21,6 +21,8 @@ interface Props {
    * 附件拉不出来不该让整封信消失，所以这里给一条独立的通道。
    */
   onAttachmentError: (message: string) => void;
+  /** 窄屏下「返回列表」：桌面三栏并排时不会触发（按钮由 CSS 隐藏）。 */
+  onBack: () => void;
 }
 
 /**
@@ -71,6 +73,7 @@ function MessageView({
   onToggleSeen,
   onError,
   onAttachmentError,
+  onBack,
 }: Props) {
   const [body, setBody] = useState<MessageBody | null>(null);
   const [loading, setLoading] = useState(false);
@@ -135,6 +138,10 @@ function MessageView({
     <article className="reader">
       {/* 工具条：**sticky**，读长邮件时"归档/删除"始终在眼前。 */}
       <div className="reader-toolbar">
+        {/* 返回列表：只在窄屏出现（桌面三栏并排时不需要）。 */}
+        <button type="button" className="tool-btn reader-back" aria-label="返回列表" title="返回列表" onClick={onBack}>
+          <ArrowLeft size={19} strokeWidth={2} />
+        </button>
         <button type="button" className="tool-btn" title="归档" aria-label="归档">
           <Archive size={17} strokeWidth={1.9} />
         </button>

@@ -55,7 +55,12 @@ export const test = base.extend<{
               .__E2E_DAEMON__,
         ),
       openFolder: async (name = INBOX_NAME) => {
-        await page.getByRole("button", { name: ACCOUNT_EMAIL }).click();
+        // 移动端顶栏放不下账户切换器（已隐藏），账户由 App 自动选中；
+        // 桌面端仍然点一下，模拟真实用户的选择动作。
+        const accountButton = page.getByRole("button", { name: ACCOUNT_EMAIL });
+        if (await accountButton.isVisible()) {
+          await accountButton.click();
+        }
         await page.getByRole("button", { name: new RegExp(name) }).click();
         // 邮件列表标题是「邮件（n）」——等它出现再往下走，
         // 后面的断言就不用各自再等一次。
