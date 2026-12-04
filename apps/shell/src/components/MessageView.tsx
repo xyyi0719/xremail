@@ -5,6 +5,7 @@ import AttachmentPanel from "./AttachmentPanel";
 import { Archive, Trash2, ArrowLeft } from "lucide-react";
 import { formatRowTime, pickTime } from "../time";
 import type { Message, MessageBody } from "../types";
+import { formatAddress } from "../types";
 import { isUnread } from "../types";
 
 interface Props {
@@ -155,16 +156,27 @@ function MessageView({
           <h2 className="reader-subject">{message.subject || "（无主题）"}</h2>
 
           <div className="reader-sender">
-            <span className="reader-avatar" aria-hidden="true" data-hue={avatarHue(message.from[0] ?? "")}>
-              {(message.from[0] ?? "?").trim().charAt(0).toUpperCase() || "?"}
+            <span
+              className="reader-avatar"
+              aria-hidden="true"
+              data-hue={avatarHue(message.from[0]?.email ?? "")}
+            >
+              {(message.from[0]?.name ?? message.from[0]?.email ?? "?")
+                .trim()
+                .charAt(0)
+                .toUpperCase() || "?"}
             </span>
             <div className="reader-who">
               <div className="reader-who-line">
-                <b className="reader-from">{message.from.join(", ") || "（未知发件人）"}</b>
+                <b className="reader-from">{
+                message.from.map(formatAddress).join(", ") || "（未知发件人）"
+              }</b>
                 <span className="reader-date">{formatRowTime(pickTime(message.dateSent, message.internalDate))}</span>
               </div>
               <div className="reader-to">
-                {message.to.length > 0 ? `发给 ${message.to.join(", ")}` : "（无收件人）"}
+                {message.to.length > 0
+                ? `发给 ${message.to.map(formatAddress).join(", ")}`
+                : "（无收件人）"}
               </div>
             </div>
             {/* 文字入口：测试与键盘导航都依赖它，图标按钮给鼠标用户。 */}

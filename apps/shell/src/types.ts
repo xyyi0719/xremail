@@ -128,6 +128,24 @@ export interface Folder {
   lastSyncAt: number | null;
 }
 
+/** 一个邮件地址（对应 `xremail_core::model::Address`）。 */
+export interface Address {
+  name: string | null;
+  email: string;
+}
+
+/** 完整显示形式：`李维 <liwei@example.com>`；无名字时就是地址本身。 */
+export function formatAddress(a: Address): string {
+  return a.name ? `${a.name} <${a.email}>` : a.email;
+}
+
+/** 列表用的短名：优先显示名，退回邮箱本地部分。 */
+export function shortName(a: Address): string {
+  if (a.name) return a.name;
+  const at = a.email.indexOf("@");
+  return at > 0 ? a.email.slice(0, at) : a.email;
+}
+
 /** 一封邮件（对应 `xremail_core::model::Message`）。 */
 export interface Message {
   id: string;
@@ -139,10 +157,16 @@ export interface Message {
   messageId: string | null;
   subject: string | null;
   snippet: string | null;
-  from: string[];
-  to: string[];
-  cc: string[];
-  bcc: string[];
+  /**
+   * 发件人。**后端给的是 Address 对象**（`{name, email}`），不是字符串——
+   * 2026-12-04 在模拟器上用真实同步数据实测才发现：此前前端类型和所有测试
+   * 桩都写成了 string[]，唯独真后端不一致，任何真实账户一进列表就崩
+   * （`o.trim is not a function`）。
+   */
+  from: Address[];
+  to: Address[];
+  cc: Address[];
+  bcc: Address[];
   dateSent: number | null;
   internalDate: number | null;
   flags: number;

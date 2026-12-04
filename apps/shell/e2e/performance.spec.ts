@@ -57,7 +57,7 @@ function bulkMessages(count: number) {
     id: `m-${i}`,
     uid: 1000 + i,
     subject: `第 ${i + 1} 封：季度评审与项目周报`,
-    from: [`sender${i}@example.com`],
+    from: [{ name: null, email: `sender${i}@example.com` }],
     snippet: "这是一段摘要文字，用来模拟真实列表的渲染负载。",
   }));
 }

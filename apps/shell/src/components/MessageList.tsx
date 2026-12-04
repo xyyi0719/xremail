@@ -4,7 +4,7 @@ import { formatRowTime, pickTime } from "../time";
 import VirtualList, { ROW_HEIGHT } from "./VirtualList";
 import { useNarrow } from "../useNarrow";
 import type { Message } from "../types";
-import { isStarred, isUnread } from "../types";
+import { isStarred, isUnread, shortName } from "../types";
 
 interface Props {
   /**
@@ -30,23 +30,6 @@ const MOBILE_ROW_HEIGHT = 68;
  * 发件人头像的色相档位（1–8）：按地址哈希，同一发件人永远同色。
  * 色板见 tokens.css 的 `--avatar-N`（固定明度+彩度，只转色相）。
  */
-/**
- * 发件人的**显示名**：`李维 <liwei@example.com>` → `李维`；
- * 没有显示名时退回邮箱的本地部分（`liwei@example.com` → `liwei`）。
- *
- * 列表只显示名字——完整邮箱地址在点开正文后才有意义，
- * 列表里它只是噪音（用户要求，2026-12-04）。
- */
-function displayName(address: string): string {
-  const angle = address.indexOf("<");
-  if (angle > 0) {
-    const name = address.slice(0, angle).trim();
-    if (name !== "") return name;
-  }
-  const at = address.indexOf("@");
-  return at > 0 ? address.slice(0, at) : address;
-}
-
 function avatarHue(address: string): number {
   let hash = 0;
   for (let i = 0; i < address.length; i += 1) {
@@ -91,7 +74,8 @@ function MessageList({ ordered, selectedUid, onSelect, onToggleStar }: Props) {
   const renderRow = (message: Message) => {
     const starred = isStarred(message);
     const unread = isUnread(message);
-    const sender = message.from[0] || "（未知发件人）";
+    const sender = message.from[0] ?? null;
+    const senderName = sender ? shortName(sender) : "（未知发件人）";
     const rowTime = formatRowTime(pickTime(message.dateSent, message.internalDate));
     return (
       <div className="message-row" data-unread={unread ? "true" : undefined}>
@@ -104,14 +88,14 @@ function MessageList({ ordered, selectedUid, onSelect, onToggleStar }: Props) {
           data-testid="message-item"
         >
           {/* 发件人头像：按地址哈希取固定色相——同一发件人永远同色，扫一眼认人 */}
-          <span className="row-avatar" aria-hidden="true" data-hue={avatarHue(sender)}>
-            {sender.trim().charAt(0).toUpperCase() || "?"}
+          <span className="row-avatar" aria-hidden="true" data-hue={avatarHue(sender?.email ?? "")}>
+            {(sender?.name ?? sender?.email ?? "?").trim().charAt(0).toUpperCase() || "?"}
           </span>
           <span className="row-body">
             <span className="row-line1">
               {/* 列表只显示**名字与主题**：邮箱地址和正文摘要点进去再看。
                   （列表是分拣工具，一行越短，一眼能比的花样越多。） */}
-              <span className="row-from">{displayName(sender)}</span>
+              <span className="row-from">{senderName}</span>
               <span className="row-date">{rowTime}</span>
             </span>
             <span className={unread ? "row-subject row-unread" : "row-subject"}>

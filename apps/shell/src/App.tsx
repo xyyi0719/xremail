@@ -123,6 +123,15 @@ function App() {
     }
   }, [accounts, accountId]);
 
+  // 文件夹到位后自动选中收件箱（没有收件箱就选第一个）。
+  // 和上面的账户自动选中同理：打开应用就该看到邮件，而不是空壳。
+  useEffect(() => {
+    if (folders.length > 0 && folderId === null) {
+      const inbox = folders.find((f) => f.name.includes("收件") || f.name.toLowerCase() === "inbox");
+      setFolderId(inbox?.id ?? folders[0]!.id);
+    }
+  }, [folders, folderId]);
+
   useEffect(() => {
     void refresh();
     // 附件上限在后端（`xremail-core::attachment`），启动时问一次并缓存：

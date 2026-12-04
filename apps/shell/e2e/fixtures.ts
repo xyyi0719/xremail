@@ -64,7 +64,7 @@ export function makeMessages(): Message[] {
     folderId: INBOX_ID,
     uidvalidity: 1,
     messageId: null,
-    to: [ACCOUNT_EMAIL],
+    to: [{ name: null, email: ACCOUNT_EMAIL }],
     cc: [],
     bcc: [],
     dateSent: 1_700_000_000_000,
@@ -83,7 +83,7 @@ export function makeMessages(): Message[] {
       messageId: "<older@example.com>",
       subject: "上周的项目周报",
       snippet: "这里是周报摘要",
-      from: ["reports@example.com"],
+      from: [{ name: null, email: "reports@example.com" }],
     },
     {
       ...base,
@@ -92,7 +92,7 @@ export function makeMessages(): Message[] {
       messageId: "<newer@example.com>",
       subject: "季度预算评审安排",
       snippet: "周三下午两点",
-      from: ["boss@example.com"],
+      from: [{ name: null, email: "boss@example.com" }],
     },
   ];
 }
