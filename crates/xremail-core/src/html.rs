@@ -720,6 +720,14 @@ fn find_bytes(haystack: &[u8], needle: &[u8]) -> Option<usize> {
 /// * 找不到结束标签时一直删到文档末尾（浏览器的 raw-text 元素也是如此）。
 fn skip_element(name: &str, bytes: &[u8], start: usize) -> usize {
     let raw_text = name == "script" || name == "style";
+    // **void 元素**（<meta> / <link> / <input> / <base> / <embed> …）没有结束标签。
+    // 之前不查这一点：找 `</meta>` 找不到就吞到输入结尾——而真实 HTML 邮件的
+    // <head> 开头全是 <meta>，于是 <body> 的全部内容被一起吞掉
+    // （网易邮件 73KB → 9 字符，2026-12-08 安卓真机实测抓到）。
+    // void 元素只删标签本身，内容（其实没有）不存在。
+    if VOID_TAGS.contains(&name) {
+        return start;
+    }
     let mut depth = 1usize;
     let mut i = start;
 
@@ -1175,6 +1183,20 @@ mod tests {
         assert!(!out.contains("onerror"), "{out}");
         assert!(!out.contains("template"), "{out}");
         assert!(!out.contains("noscript"), "{out}");
+    }
+
+    /// **回归**（2026-12-08）：void 元素（meta/link/input/base）出现在输入
+    /// **开头**时，`skip_element` 找不到结束标签就把后面全部吞掉——
+    /// 真实邮件的 <head> 全是 <meta>，整封邮件被吞成空白。
+    #[test]
+    fn void_elements_at_start_must_not_swallow_following_content() {
+        let input = r#"<html><head><meta content="address=no" name="format-detection">
+<meta http-equiv="content-type"></head><body><div><p>正文第一段</p><p>正文第二段</p></div></body></html>"#;
+        let out = sanitize_html(input);
+        assert!(out.contains("正文第一段"), "正文被吞掉了: {out:?}");
+        assert!(out.contains("正文第二段"));
+        assert!(!out.contains("meta"), "meta 标签本身不该出现");
+        assert!(!out.contains("format-detection"));
     }
 
     #[test]

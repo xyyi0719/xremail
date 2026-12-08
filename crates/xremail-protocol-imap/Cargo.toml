@@ -26,6 +26,9 @@ futures-util = "0.3"
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
 tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12", "logging"] }
 rustls-native-certs = "0.8"
+# 安卓没有 OpenSSL 证书文件（rustls-native-certs 拿不到系统根），
+# 用编译期内置的 Mozilla 根兜底——仍然全严格校验。
+webpki-roots = "0.26"
 
 tokio = { workspace = true }
 

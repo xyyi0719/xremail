@@ -229,11 +229,16 @@ fn build_tls_connector(trust: &TlsTrust) -> Result<TlsConnector, ProtocolError> 
                 )));
             }
             if loaded.certs.is_empty() {
-                // 系统根为空 ⇒ 无法校验证书。此时**必须失败**，
-                // 不能退化成「不校验」。
-                return Err(ProtocolError::Tls(
-                    "系统根证书为空，无法校验服务端证书".into(),
-                ));
+                // 系统根为空 ⇒ 系统里没有可用的信任来源。**不能**退化成「不校验」，
+                // 但可以换一个信任来源：编译期内置的 Mozilla 根（webpki-roots）。
+                // 安卓就是这种情况——系统没有 OpenSSL 证书文件，
+                // rustls-native-certs 拿到的恒为空；内置根仍是全严格校验。
+                roots.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
+                if roots.is_empty() {
+                    return Err(ProtocolError::Tls(
+                        "系统与内置根证书均为空，无法校验服务端证书".into(),
+                    ));
+                }
             }
             for cert in loaded.certs {
                 roots

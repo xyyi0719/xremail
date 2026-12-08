@@ -46,7 +46,10 @@ function SyncPanel({
     try {
       const result = await invoke<SyncResult>("sync_account", {
         accountId: account.id,
-        credential,
+        // 输入框为空 ⇒ **传 null**，后端才会去系统钥匙串取保存过的授权码。
+        // 传空字符串会被当成「用空密码登录」（必失败），还会把空凭据
+        // 记进会话——2026-12-08 在安卓真机实测抓到。
+        credential: credential.trim() === "" ? null : credential,
       });
       setLastCredential(credential);
       setCredential("");

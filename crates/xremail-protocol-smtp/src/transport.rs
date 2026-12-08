@@ -559,8 +559,15 @@ fn build_tls_connector(trust: &TlsTrust, versions: TlsVersions) -> Result<TlsCon
                 )));
             }
             if loaded.certs.is_empty() {
-                // 系统根为空 ⇒ 无法校验证书。此时**必须失败**，不能退化成「不校验」。
-                return Err(SmtpError::Tls("系统根证书为空，无法校验服务端证书".into()));
+                // 系统根为空 ⇒ 换编译期内置的 Mozilla 根（webpki-roots）。
+                // 安卓系统没有 OpenSSL 证书文件，这条是 Android 的常态路径；
+                // 仍然全严格校验，绝不跳过。
+                roots.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
+                if roots.is_empty() {
+                    return Err(SmtpError::Tls(
+                        "系统与内置根证书均为空，无法校验服务端证书".into(),
+                    ));
+                }
             }
             for cert in loaded.certs {
                 roots
