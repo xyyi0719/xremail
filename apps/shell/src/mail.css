@@ -34,7 +34,7 @@
   --m-list-bg: #ffffff;
   --m-reader-bg: #ffffff;
   --m-hairline: #e8eaed;
-  --m-text: #1f2329;
+  --m-text: #202124;
   --m-text-2: #5f6672;
   --m-text-3: #8b929e;
   --m-accent: #1a73e8;
@@ -475,7 +475,7 @@
   .row-from { grid-area: from; font-size: 15px; font-weight: 500; line-height: 22px; }
   .message-row[data-unread] .row-from { font-weight: 700; }
   .row-subject {
-    grid-area: subject; font-size: 13px; line-height: 19px;
+    grid-area: subject; font-size: 14px; line-height: 19px;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
   .row-date { grid-area: date; min-width: 0; font-size: 12px; color: var(--m-text-3); line-height: 19px; }
@@ -503,7 +503,7 @@
 
   /* 字段行在窄屏改为上下两段（label 在上、值在下放不下时），防挤压 */
   .meta-row { flex-wrap: wrap; gap: 4px 12px; }
-  .message-body { font-size: 15px; line-height: 1.7; }
+  .message-body { font-size: 16px; line-height: 1.7; }
 
   /* ---- 底部标签栏 ---- */
   .tabbar {
