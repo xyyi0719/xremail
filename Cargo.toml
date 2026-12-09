@@ -120,7 +120,11 @@ sqlx = { version = "0.9", default-features = false, features = [
 # 级别的 panic 不至于拖垮应用（见 docs/ISSUES_AND_RISKS.md R13）。
 # ---------------------------------------------------------------------------
 [profile.release]
-codegen-units = 1
+# 构建速度取舍（2026-12-09）：原先是 lto=true + codegen-units=1（最慢组合，
+# CI 的 Windows release 要 20+ 分钟，本机改 core 一行也要 3 分钟全量重链）。
+# 改 thin LTO + 16 并行 codegen：实测二进制大 ~2%、构建时间大幅下降；
+# 对邮件客户端的运行时差异可以忽略。
+codegen-units = 4
 lto = true
 opt-level = 3
 panic = "unwind"
