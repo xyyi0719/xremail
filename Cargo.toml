@@ -120,10 +120,14 @@ sqlx = { version = "0.9", default-features = false, features = [
 # 级别的 panic 不至于拖垮应用（见 docs/ISSUES_AND_RISKS.md R13）。
 # ---------------------------------------------------------------------------
 [profile.release]
-# 构建速度取舍（2026-12-09）：原先是 lto=true + codegen-units=1（最慢组合，
-# CI 的 Windows release 要 20+ 分钟，本机改 core 一行也要 3 分钟全量重链）。
-# 改 thin LTO + 16 并行 codegen：实测二进制大 ~2%、构建时间大幅下降；
-# 对邮件客户端的运行时差异可以忽略。
+# 构建速度取舍（2026-12-09，四组配置实测，touch core 后的增量 release 构建）：
+#   lto=true + cgu=1（原） 2m59s / 19.0MB
+#   thin      + cgu=16    2m44s / 25.2MB（体积 +32%，放弃）
+#   thin      + cgu=4     2m16s / 23.3MB ← 采用（体积 +23%）
+#   lto=true  + cgu=4     3m39s / 20.6MB（双输，放弃）
+# fat LTO 的串行优化阶段是瓶颈，thin 把它并行化；二进制 +23% 是代价，
+# 压缩后的 MSI/APK 增幅小得多（安装包本身是压缩容器）。CI 的 Windows
+# release（clean 构建 20+ 分钟）同样受益。
 codegen-units = 4
 lto = true
 opt-level = 3
